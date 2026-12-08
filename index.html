@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GoTKA — Assessment & Personalized Learning Matematika SMP</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.custom-scrollbar::-webkit-scrollbar{width:6px}.custom-scrollbar::-webkit-scrollbar-track{background:#f1f5f9}.custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white transform -translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col justify-between shadow-xl">
+ <div>
+  <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+   <div class="flex items-center gap-3">
+    <div class="bg-sky-500 text-white font-black text-xl px-3 py-1.5 rounded-xl shadow-lg shadow-sky-500/30">GoTKA</div>
+    <div><h1 class="font-bold text-sm">GoTKA</h1><p class="text-[10px] text-slate-400">Matematika Kelas IX</p></div>
+   </div>
+   <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+  </div>
+  <nav class="p-4 space-y-1 text-xs font-semibold overflow-y-auto max-h-[calc(100vh-140px)] custom-scrollbar">
+   <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">Utama</div>
+   <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-sky-600 text-white"><i class="fa-solid fa-house w-4 text-center"></i> Beranda</button>
+   <button onclick="switchTab('diagnostic')" id="nav-diagnostic" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-compass w-4 text-center text-amber-400"></i> Know Your Level (20 Soal)</button>
+   <button onclick="switchTab('weakness')" id="nav-weakness" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-bullseye w-4 text-center text-rose-400"></i> Fix Your Weakness (Plus - 35 Soal)</button>
+   <button onclick="switchTab('master')" id="nav-master" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-crown w-4 text-center text-yellow-400"></i> Master Concept (Pro - 50 Soal)</button>
+   <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mt-4 mb-2">Asesmen & Bank Soal</div>
+   <button onclick="switchTab('banksoal')" id="nav-banksoal" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-cubes w-4 text-center text-indigo-400"></i> Bank Soal & Latihan</button>
+   <button onclick="switchTab('skillmap')" id="nav-skillmap" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-map-location-dot w-4 text-center text-emerald-400"></i> Skill Map</button>
+   <button onclick="switchTab('analisis')" id="nav-analisis" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-chart-pie w-4 text-center text-sky-400"></i> Hasil & Analisis</button>
+   <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mt-4 mb-2">Pusat Pengetahuan</div>
+   <button onclick="switchTab('kms')" id="nav-kms" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-brain w-4 text-center text-purple-400"></i> KMS & Kamus Matematika</button>
+   <button onclick="switchTab('paket')" id="nav-paket" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-gem w-4 text-center text-teal-400"></i> Paket Layanan</button>
+   <button onclick="switchTab('profil')" id="nav-profil" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-user-gear w-4 text-center text-slate-400"></i> Profil Siswa</button>
+  </nav>
+ </div>
+ <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+  <div class="flex items-center gap-3">
+   <div id="userAvatarCircle" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white font-bold flex items-center justify-center text-sm">S</div>
+   <div class="overflow-hidden"><h4 class="font-bold text-xs text-white truncate" id="sidebarUserName">Siswa</h4><span class="text-[10px] text-emerald-400"><i class="fa-solid fa-circle text-[6px]"></i> Akun Aktif</span></div>
+  </div>
+ </div>
+</aside>
+
+<div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+ <header class="bg-white border-b border-slate-200 sticky top-0 z-40 px-4 sm:px-8 py-3 flex items-center justify-between shadow-sm">
+  <div class="flex items-center gap-3">
+   <button onclick="toggleSidebar()" class="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg"><i class="fa-solid fa-bars text-lg"></i></button>
+   <div><h2 class="font-extrabold text-slate-800 text-sm sm:text-base" id="pageTitle">Beranda Pembelajaran</h2><p class="text-xs text-slate-400 hidden sm:block">GoTKA — Matematika Khusus Kelas IX</p></div>
+  </div>
+  <div class="flex items-center gap-3">
+   <div class="bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-full flex items-center gap-2"><i class="fa-solid fa-fire text-amber-500 text-xs"></i><span class="text-xs font-bold text-sky-800"><span id="streakCount">1</span> Hari Aktif</span></div>
+   <button onclick="openNameModal()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full"><i class="fa-solid fa-user-graduate text-sky-600 text-xs"></i><span class="text-xs font-bold text-slate-700 hidden sm:inline" id="topNavUser">Ganti Nama</span><i class="fa-solid fa-pen text-[10px] text-slate-400 ml-1"></i></button>
+  </div>
+ </header>
+
+ <main class="p-4 sm:p-6 lg:p-8 space-y-8 flex-1">
+
+ <section id="tab-beranda" class="tab-content space-y-6">
+  <div class="bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+   <div class="absolute -right-12 -bottom-12 opacity-10 text-9xl"><i class="fa-solid fa-graduation-cap"></i></div>
+   <div class="relative z-10 max-w-2xl space-y-3">
+    <span id="heroBadge" class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Siswa Baru • Belum Ada Data Tes</span>
+    <h1 class="text-2xl sm:text-4xl font-extrabold">Halo, <span id="heroStudentName">Siswa</span> 👋</h1>
+    <p id="heroDescription" class="text-sky-100 text-xs sm:text-sm leading-relaxed"></p>
+    <div class="pt-2 flex flex-wrap gap-3" id="heroActionButtons"></div>
+   </div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1"><span class="text-slate-400 text-xs font-bold uppercase">Total Soal Dikerjakan</span><h3 class="text-2xl font-black" id="dashTotalDrills">0 Soal</h3><p class="text-[11px] text-slate-400" id="dashDrillSubtitle">Belum pernah tes</p></div>
+   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1"><span class="text-slate-400 text-xs font-bold uppercase">Akurasi Rata-rata</span><h3 class="text-2xl font-black text-sky-600" id="dashAccuracy">0%</h3><p class="text-[11px] text-slate-500">Target minimal: 75%</p></div>
+   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1"><span class="text-slate-400 text-xs font-bold uppercase">Materi Terkuat</span><h3 class="text-lg font-black text-slate-400 truncate" id="dashStrongest">Belum Dites</h3><p class="text-[11px] text-slate-400" id="dashStrongestSub">Perlu diagnostik</p></div>
+   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1"><span class="text-slate-400 text-xs font-bold uppercase">Fokus Kelemahan</span><h3 class="text-lg font-black text-slate-400 truncate" id="dashWeakest">Belum Dites</h3><p class="text-[11px] text-slate-400" id="dashWeakestSub">Ambil tes pertama</p></div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+   <div class="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between"><h3 class="font-bold text-base"><i class="fa-solid fa-map-location-dot text-sky-500"></i> Skill Map Matematika</h3><button onclick="switchTab('skillmap')" class="text-xs font-bold text-sky-600">Lihat Detail →</button></div>
+    <div class="space-y-3 text-xs" id="dashSkillBars"></div>
+   </div>
+   <div class="bg-amber-50 border border-amber-200 p-6 rounded-3xl shadow-sm space-y-4 flex flex-col justify-between">
+    <div class="space-y-3"><span class="bg-amber-200 text-amber-900 text-[10px] font-black px-2.5 py-1 rounded-md uppercase" id="recomBadge">Rekomendasi Awal GoTKA</span><h3 class="font-bold text-base" id="recomTitle"></h3><p class="text-xs text-slate-600 leading-relaxed" id="recomDesc"></p></div>
+    <button id="recomBtn" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-bold text-xs shadow-md flex items-center justify-center gap-2"></button>
+   </div>
+  </div>
+ </section>
+
+ <section id="tab-diagnostic" class="tab-content hidden space-y-6">
+  <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+   <div class="flex items-center gap-3"><div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-compass"></i></div><div><span class="text-xs font-bold text-sky-600 uppercase">Paket FREE — Know Your Level</span><h2 class="text-xl sm:text-2xl font-extrabold">Tes Diagnostik Kemampuan (20 Soal)</h2></div></div>
+   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tes ini berisi soal bergambar, soal cerita, dan soal pilihan ganda untuk mendeteksi pemahamanmu pada Aljabar, Geometri, Bilangan, Data & Peluang, dan Transformasi. Hasilnya menyusun Skill Map dan peta kelemahanmu.</p>
+   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+    <div class="p-4 bg-slate-50 border rounded-2xl text-xs"><b><i class="fa-solid fa-list-check text-sky-500"></i> Jumlah Soal</b><p class="font-bold text-sky-700">20 Soal Campuran</p></div>
+    <div class="p-4 bg-slate-50 border rounded-2xl text-xs"><b><i class="fa-solid fa-clock text-sky-500"></i> Estimasi Waktu</b><p class="text-slate-500">Santai, tanpa batas</p></div>
+    <div class="p-4 bg-slate-50 border rounded-2xl text-xs"><b><i class="fa-solid fa-chart-simple text-sky-500"></i> Output</b><p class="text-slate-500">Skill Map & Peta Kelemahan</p></div>
+   </div>
+   <button onclick="startDiagnosticTest()" class="px-6 py-3 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm shadow-lg"><i class="fa-solid fa-play"></i> Mulai Tes Diagnostik (20 Soal)</button>
+  </div>
+ </section>
+
+ <section id="tab-weakness" class="tab-content hidden space-y-6">
+  <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-6 sm:p-8 rounded-3xl shadow-lg space-y-3">
+   <span class="bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold px-3 py-1 rounded-full uppercase">Paket PLUS — Fix Your Weakness</span>
+   <h2 class="text-2xl sm:text-3xl font-extrabold">Jalur Remedial & Perbaikan Kelemahan</h2>
+   <p class="text-slate-300 text-xs sm:text-sm" id="weaknessTopicSub">Sistem menyusun tahapan belajar dari level Rendah hingga HOTS untuk materi kelemahanmu.</p>
+  </div>
+  <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+    <div><h3 class="font-bold text-base"><i class="fa-solid fa-route text-sky-500"></i> Alur Pembelajaran Terpandu (<span id="weaknessTopicTitle">Aljabar</span>)</h3><p class="text-xs text-slate-500">Ikuti langkah remedial atau kerjakan Paket Plus (35 Soal).</p></div>
+    <button onclick="startPaketPlusTest()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs"><i class="fa-solid fa-bolt text-yellow-300"></i> Kerjakan Paket Plus (35 Soal)</button>
+   </div>
+   <div class="space-y-4">
+    <div class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></div><div class="bg-slate-50 p-4 rounded-2xl border flex-1"><span class="text-[10px] font-bold text-emerald-600 uppercase">Langkah 1 • Konsep Dasar</span><h4 class="font-bold text-sm">Penguatan Konsep Dasar & Rumus</h4><p class="text-xs text-slate-500 mt-1">Pahami definisi, pola, dan rumus dasar topik ini (lihat pembahasan di tiap soal).</p></div></div>
+    <div class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs shrink-0">2</div><div class="bg-sky-50/70 p-4 rounded-2xl border border-sky-200 flex-1 space-y-2"><span class="text-[10px] font-bold text-sky-600 uppercase">Langkah 2 • Latihan Remedial (10 Soal)</span><h4 class="font-bold text-sm">Latihan Fokus Kelemahan</h4><button onclick="startQuizForWeakestTopic()" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-bold text-xs"><i class="fa-solid fa-pen-to-square"></i> Mulai Latihan Remedial (10 Soal)</button></div></div>
+    <div class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xs shrink-0">3</div><div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 flex-1 space-y-2"><span class="text-[10px] font-bold text-indigo-600 uppercase">Langkah 3 • Tantangan Paket Plus</span><h4 class="font-bold text-sm">Evaluasi Menyeluruh (35 Soal)</h4><button onclick="startPaketPlusTest()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs"><i class="fa-solid fa-layer-group"></i> Ambil Tes Paket Plus (35 Soal)</button></div></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="tab-master" class="tab-content hidden space-y-6">
+  <div class="bg-gradient-to-r from-sky-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg space-y-2">
+   <span class="bg-yellow-400 text-slate-900 text-xs font-black px-3 py-1 rounded-full uppercase">Paket PRO — Master The Concept (50 Soal)</span>
+   <h2 class="text-2xl sm:text-3xl font-extrabold">Modul Video & Tantangan Kompleks Pro</h2>
+   <p class="text-sky-100 text-xs sm:text-sm">Tonton penjelasan visual, baca ringkasan rumus, lalu selesaikan tantangan 50 soal HOTS.</p>
+  </div>
+  <div class="bg-white p-5 rounded-3xl border shadow-sm space-y-4">
+   <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-bold text-sm"><i class="fa-solid fa-film text-sky-500"></i> Pustaka Video Pembelajaran (<span id="videoCount">0</span> video)</h3><div id="videoTopicChips" class="flex flex-wrap gap-2"></div></div>
+   <div id="videoGallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+   <div class="lg:col-span-2 bg-white rounded-3xl border shadow-md overflow-hidden">
+    <div class="p-4 bg-slate-900 text-white flex items-center justify-between text-xs"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></span><span class="font-bold" id="videoTopicTitle"></span></div><span class="text-slate-400 text-[11px]" id="videoYoutubeIdText"></span></div>
+    <div id="videoStage" class="relative aspect-video w-full bg-gradient-to-br from-sky-600 to-indigo-700 overflow-hidden"></div>
+    <div class="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-t bg-slate-50">
+     <div><h4 class="font-bold text-xs sm:text-sm" id="videoDurationText"></h4><p class="text-[11px] text-slate-500">Tonton hingga selesai untuk mengkonfirmasi pemahaman.</p><a id="ytLink" href="#" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-600 hover:underline"><i class="fa-brands fa-youtube text-red-500"></i> Video tidak tampil? Buka di YouTube</a></div>
+     <button onclick="confirmVideoWatched()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Saya Sudah Memahami</button>
+    </div>
+   </div>
+   <div class="bg-white p-6 rounded-3xl border shadow-sm space-y-4">
+    <h3 class="text-base font-bold"><i class="fa-solid fa-book-open text-sky-500"></i> Ringkasan Konsep</h3>
+    <div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-xs text-sky-900 font-semibold space-y-1"><p id="summaryFormulaTitle"></p><p class="text-[11px] text-sky-700 font-normal mt-1" id="summaryFormulaText"></p></div>
+    <div class="text-xs text-slate-600 space-y-2"><p><b>Langkah Penyelesaian Pasca Video:</b></p><ol class="list-decimal list-inside space-y-1" id="summaryStepsList"></ol></div>
+    <div class="pt-2 space-y-2">
+     <button onclick="startQuizForActiveLesson()" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl font-bold text-xs"><i class="fa-solid fa-pen-ruler"></i> Latihan Topik Ini (10 Soal)</button>
+     <button onclick="startPaketProTest()" class="w-full py-2.5 bg-yellow-500 hover:bg-yellow-600 text-slate-900 rounded-2xl font-bold text-xs"><i class="fa-solid fa-crown"></i> Tantangan Paket Pro (50 Soal HOTS)</button>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section id="tab-banksoal" class="tab-content hidden space-y-6">
+  <div class="bg-white p-6 rounded-3xl border shadow-sm space-y-4">
+   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div><h2 class="text-xl font-extrabold">Bank Soal & Modul Latihan GoTKA</h2><p class="text-xs text-slate-500">Pilih topik dan tingkat kesulitan, lalu mulai latihan 10 soal.</p></div>
+    <div class="flex items-center gap-2">
+     <select id="filterTopic" onchange="renderBankSoalCards()" class="px-3 py-2 bg-slate-50 border rounded-xl text-xs font-bold"><option value="ALL">Semua Topik</option><option value="Aljabar">Aljabar</option><option value="Bilangan">Bilangan</option><option value="Geometri">Geometri</option><option value="Data">Data & Peluang</option><option value="Transformasi">Transformasi</option></select>
+     <select id="filterLevel" onchange="renderBankSoalCards()" class="px-3 py-2 bg-slate-50 border rounded-xl text-xs font-bold"><option value="ALL">Semua Level</option><option value="Rendah">Rendah</option><option value="Sedang">Sedang</option><option value="HOTS">HOTS</option></select>
+    </div>
+   </div>
+   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2" id="bankSoalGrid"></div>
+  </div>
+ </section>
+
+ <section id="tab-skillmap" class="tab-content hidden space-y-6">
+  <div class="bg-white p-6 sm:p-8 rounded-3xl border shadow-sm space-y-6">
+   <div><span class="text-xs font-bold text-sky-600 uppercase">Visualisasi Kemampuan</span><h2 class="text-2xl font-extrabold">Peta Kemampuan (Skill Map) Siswa</h2><p class="text-xs text-slate-500 mt-1">Diperbarui otomatis setiap kali kamu menyelesaikan latihan.</p></div>
+   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="p-5 bg-slate-50 border rounded-2xl space-y-4"><h3 class="font-bold text-sm">Penguasaan Per Topik Utama</h3><div class="space-y-3 text-xs font-bold" id="skillMapBars"></div></div>
+    <div class="p-5 bg-slate-50 border rounded-2xl space-y-4"><h3 class="font-bold text-sm">Penguasaan Per Level Kesulitan</h3>
+     <div class="space-y-4 text-xs font-bold">
+      <div><div class="flex justify-between mb-1"><span>Level Rendah (Konsep)</span><span class="text-emerald-600" id="lvlRendahVal">0%</span></div><div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" id="barRendah" style="width:0%"></div></div></div>
+      <div><div class="flex justify-between mb-1"><span>Level Sedang (Penerapan)</span><span class="text-sky-600" id="lvlSedangVal">0%</span></div><div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-sky-500 h-full" id="barSedang" style="width:0%"></div></div></div>
+      <div><div class="flex justify-between mb-1"><span>Level HOTS (Penalaran)</span><span class="text-rose-500" id="lvlHotsVal">0%</span></div><div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-rose-500 h-full" id="barHots" style="width:0%"></div></div></div>
+     </div></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="tab-analisis" class="tab-content hidden space-y-6">
+  <div class="bg-white p-6 sm:p-8 rounded-3xl border shadow-sm space-y-4">
+   <h2 class="text-2xl font-extrabold">Riwayat & Analisis Latihan</h2>
+   <div class="overflow-x-auto pt-2"><table class="w-full text-left text-xs text-slate-600"><thead><tr class="border-b bg-slate-50 text-slate-800 font-bold"><th class="p-3">Waktu</th><th class="p-3">Sesi / Topik</th><th class="p-3">Skor</th><th class="p-3">Benar / Total</th><th class="p-3">Akurasi</th></tr></thead><tbody id="historyTableBody"></tbody></table></div>
+  </div>
+ </section>
+
+ <section id="tab-kms" class="tab-content hidden space-y-6">
+  <div class="bg-white p-6 sm:p-8 rounded-3xl border shadow-sm space-y-6">
+   <div><span class="text-xs font-bold text-purple-600 uppercase">Knowledge Management System</span><h2 class="text-2xl font-extrabold">Pusat Pengetahuan GoTKA</h2></div>
+   <div class="flex border-b gap-6 text-xs font-bold overflow-x-auto">
+    <button onclick="switchKmsSubTab('faq')" id="kmsTabFaq" class="pb-3 border-b-2 border-purple-600 text-purple-600">FAQ Platform</button>
+    <button onclick="switchKmsSubTab('ssd')" id="kmsTabSsd" class="pb-3 border-b-2 border-transparent text-slate-400">SSD (Soal Sering Ditanyakan)</button>
+    <button onclick="switchKmsSubTab('kamus')" id="kmsTabKamus" class="pb-3 border-b-2 border-transparent text-slate-400">Kamus Istilah</button>
+   </div>
+   <div id="kmsSubFaq" class="space-y-3">
+    <div class="border rounded-2xl overflow-hidden"><button onclick="toggleAccordion('faq1')" class="w-full text-left p-4 bg-slate-50 font-bold text-xs flex justify-between"><span>Apa bedanya paket Free, Plus, dan Pro?</span><i class="fa-solid fa-chevron-down text-slate-400"></i></button><div id="faq1" class="hidden p-4 text-xs text-slate-600 border-t leading-relaxed">Free: tes diagnostik. Plus: analisis kelemahan, remedial 10 soal, evaluasi 35 soal. Pro: modul video dan 50 soal tantangan HOTS.</div></div>
+    <div class="border rounded-2xl overflow-hidden"><button onclick="toggleAccordion('faq2')" class="w-full text-left p-4 bg-slate-50 font-bold text-xs flex justify-between"><span>Bagaimana GoTKA tahu kelemahan saya?</span><i class="fa-solid fa-chevron-down text-slate-400"></i></button><div id="faq2" class="hidden p-4 text-xs text-slate-600 border-t leading-relaxed">Sistem membaca persentase jawaban benar per topik dan level soal, lalu memetakannya ke Skill Map.</div></div>
+   </div>
+   <div id="kmsSubSsd" class="space-y-3 hidden">
+    <div class="p-4 bg-purple-50 border border-purple-200 rounded-2xl space-y-2"><h4 class="font-bold text-xs">❓ Kenapa tanda negatif (−) berubah jadi positif (+) saat pindah ruas?</h4><p class="text-xs text-slate-600 leading-relaxed">Angka tidak “pindah”, melainkan kedua ruas diperlakukan sama. Untuk menghilangkan −b di kiri, kita tambahkan +b di kedua ruas.</p></div>
+    <div class="p-4 bg-purple-50 border border-purple-200 rounded-2xl space-y-2"><h4 class="font-bold text-xs">❓ Kapan memakai rumus Pythagoras?</h4><p class="text-xs text-slate-600 leading-relaxed">a² + b² = c² hanya berlaku pada segitiga siku-siku, dengan c sisi terpanjang (hipotenusa).</p></div>
+   </div>
+   <div id="kmsSubKamus" class="space-y-4 hidden">
+    <input type="text" id="dictSearchInput" oninput="filterDictionary()" placeholder="Cari istilah: Gradien, Hipotenusa, Koefisien..." class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-xs focus:ring-2 focus:ring-purple-400 focus:outline-none">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="dictGrid">
+     <div class="p-3 border rounded-xl text-xs dict-item"><b class="text-purple-700">Gradien (m)</b><p class="text-slate-500">Nilai kemiringan garis lurus pada bidang koordinat.</p></div>
+     <div class="p-3 border rounded-xl text-xs dict-item"><b class="text-purple-700">Hipotenusa</b><p class="text-slate-500">Sisi terpanjang segitiga siku-siku, di depan sudut 90°.</p></div>
+     <div class="p-3 border rounded-xl text-xs dict-item"><b class="text-purple-700">Koefisien</b><p class="text-slate-500">Angka pengali di samping variabel (3x → 3 adalah koefisien).</p></div>
+     <div class="p-3 border rounded-xl text-xs dict-item"><b class="text-purple-700">Variabel</b><p class="text-slate-500">Huruf (x atau y) yang mewakili nilai yang belum diketahui.</p></div>
+     <div class="p-3 border rounded-xl text-xs dict-item"><b class="text-purple-700">Modus</b><p class="text-slate-500">Nilai yang paling sering muncul dalam data.</p></div>
+     <div class="p-3 border rounded-xl text-xs dict-item"><b class="text-purple-700">Dilatasi</b><p class="text-slate-500">Transformasi memperbesar/memperkecil bangun dengan faktor skala dan pusat tertentu.</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section id="tab-paket" class="tab-content hidden space-y-6">
+  <div class="text-center max-w-xl mx-auto space-y-2"><h2 class="text-2xl font-extrabold">Pilih Paket Belajar GoTKA</h2><p class="text-xs text-slate-500">Sesuaikan dengan kebutuhan belajar matematika SMP kamu.</p></div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+   <div class="bg-white p-6 rounded-3xl border shadow-sm flex flex-col justify-between space-y-4"><div class="space-y-3"><span class="text-xs font-bold text-slate-400 uppercase">Paket 1</span><h3 class="text-xl font-extrabold">FREE</h3><p class="text-xs text-slate-500">Know Your Level — diagnostik dasar.</p><ul class="text-xs text-slate-600 space-y-2 pt-2"><li>✅ Tes Diagnostik <b>20 Soal</b></li><li>✅ Skor & Akurasi</li><li>✅ Skill Map Dasar</li></ul></div><button onclick="switchTab('diagnostic')" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold text-xs">Coba Free (20 Soal)</button></div>
+   <div class="bg-white p-6 rounded-3xl border-2 border-sky-400 shadow-md flex flex-col justify-between space-y-4"><div class="space-y-3"><span class="text-xs font-bold text-sky-600 uppercase">Paket 2</span><h3 class="text-xl font-extrabold">PLUS</h3><p class="text-xs text-slate-500">Fix Your Weakness — perbaiki kelemahan.</p><ul class="text-xs text-slate-600 space-y-2 pt-2"><li>✅ Semua Fitur Free</li><li>✅ Latihan Remedial <b>10 Soal</b></li><li>✅ Latihan Evaluasi <b>35 Soal</b></li><li>✅ Rumus & Langkah Lengkap</li></ul></div><button onclick="startPaketPlusTest()" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-bold text-xs">Buka Plus (35 Soal)</button></div>
+   <div class="bg-slate-900 text-white p-6 rounded-3xl shadow-xl flex flex-col justify-between space-y-4"><div class="space-y-3"><span class="text-xs font-bold text-yellow-400 uppercase">Paket 3 • Populer</span><h3 class="text-xl font-extrabold">PRO</h3><p class="text-xs text-slate-400">Master The Concept — hingga HOTS.</p><ul class="text-xs text-slate-300 space-y-2 pt-2"><li>✅ Semua Fitur Plus</li><li>✅ Modul Video Pembelajaran</li><li>✅ Tantangan <b>50 Soal</b></li><li>✅ Akses KMS & SSD Lengkap</li></ul></div><button onclick="startPaketProTest()" class="w-full py-2.5 bg-yellow-400 hover:bg-yellow-500 text-slate-900 rounded-xl font-bold text-xs">Aktifkan Pro (50 Soal)</button></div>
+  </div>
+ </section>
+
+ <section id="tab-profil" class="tab-content hidden space-y-6">
+  <div class="bg-white p-6 sm:p-8 rounded-3xl border shadow-sm space-y-6">
+   <h2 class="text-2xl font-extrabold">Profil Pembelajar GoTKA</h2>
+   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+    <div class="space-y-1"><label class="block font-bold">Nama Siswa:</label><input type="text" id="inputStudentName" class="w-full p-3 border rounded-xl font-semibold"></div>
+    <div class="space-y-1"><label class="block font-bold">Kelas & Jenjang:</label><input type="text" id="inputStudentClass" value="Kelas IX (SMP)" readonly class="w-full p-3 border rounded-xl font-semibold bg-slate-100 text-slate-500"></div>
+    <div class="space-y-1 md:col-span-2"><label class="block font-bold">Target Belajar Utama:</label><input type="text" id="inputStudentGoal" class="w-full p-3 border rounded-xl font-semibold"></div>
+   </div>
+   <button onclick="saveStudentProfile()" class="px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl">Simpan Perubahan Profil</button>
+  </div>
+ </section>
+ </main>
+</div>
+
+<div id="quizModal" class="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+ <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+  <div class="flex items-center justify-between border-b pb-4">
+   <div><span class="text-[10px] font-extrabold text-sky-600 uppercase" id="quizSessionTitle">TES</span><h3 class="font-black text-base" id="quizProgressText">Soal 1</h3></div>
+   <button onclick="closeQuizModal()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="space-y-4">
+   <div class="flex items-center gap-2"><span class="bg-sky-100 text-sky-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full" id="quizBadgeTopic"></span><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-0.5 rounded-full" id="quizBadgeLevel"></span></div>
+   <p class="text-slate-800 font-bold text-sm leading-relaxed" id="quizQuestionText"></p>
+   <div class="space-y-2" id="quizOptionsContainer"></div>
+   <div id="quizFeedbackBox" class="hidden p-4 rounded-2xl space-y-3 text-xs"><div id="feedbackHeader" class="font-bold text-sm"></div><div class="p-4 bg-white border rounded-xl space-y-2 text-[11px] text-slate-700" id="explanationContent"></div></div>
+  </div>
+  <div class="pt-2 border-t flex items-center justify-between gap-2">
+   <span class="text-[11px] text-slate-400" id="quizStatusFooter"></span>
+   <button onclick="submitAnswer()" id="btnSubmitAnswer" class="px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-paper-plane"></i> Submit Jawaban</button>
+   <button onclick="nextQuestionInQuiz()" id="btnNextQuestion" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl hidden">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+ </div>
+</div>
+
+<div id="nameModal" class="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+ <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 space-y-5 text-center">
+  <div class="w-16 h-16 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center text-2xl mx-auto"><i class="fa-solid fa-user-astronaut"></i></div>
+  <div class="space-y-1"><h3 class="text-xl font-extrabold">Selamat Datang di GoTKA!</h3><p class="text-xs text-slate-500">Masukkan namamu untuk mulai belajar Matematika Kelas IX SMP.</p></div>
+  <div class="space-y-3 text-left">
+   <div><label class="block text-xs font-bold mb-1">Nama Lengkap / Panggilan:</label><input type="text" id="modalInputName" placeholder="Contoh: Hilwa" class="w-full p-3 bg-slate-50 border rounded-xl font-bold text-sm focus:ring-2 focus:ring-sky-400 focus:outline-none"></div>
+  </div>
+  <button onclick="saveNameFromModal()" class="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl">Mulai Belajar Sekarang →</button>
+ </div>
+</div>
+
+<div id="lockModal" class="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+ <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 space-y-4 text-center">
+  <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mx-auto"><i class="fa-solid fa-lock"></i></div>
+  <h3 class="text-lg font-extrabold">Fitur Terkunci</h3>
+  <p class="text-xs text-slate-600 leading-relaxed" id="lockMsg"></p>
+  <div class="flex gap-2"><button onclick="document.getElementById('lockModal').classList.add('hidden')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold text-xs">Tutup</button><button onclick="document.getElementById('lockModal').classList.add('hidden');switchTab('paket')" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-bold text-xs">Lihat Paket</button></div>
+ </div>
+</div>
+<script>
+const MASTER_QUESTIONS=[
+{id:1,topic:"Aljabar",level:"Sedang",title:"Persamaan Linear Satu Variabel",question:"Jika 3x + 7 = 25, maka nilai dari x adalah...",options:["x = 4","x = 6","x = 8","x = 5"],correct:1,formula:"3x + 7 = 25 ➔ 3x = 18 ➔ x = 6",steps:["Pindahkan 7 ke kanan: 3x = 25 − 7","3x = 18","x = 18 / 3 = 6"]},
+{id:2,topic:"Geometri",level:"Sedang",title:"Teorema Pythagoras",question:"Segitiga siku-siku memiliki alas 6 cm dan tinggi 8 cm. Berapakah panjang sisi miringnya?",options:["10 cm","12 cm","14 cm","9 cm"],correct:0,formula:"c² = a² + b²",steps:["6² = 36 dan 8² = 64","36 + 64 = 100","c = √100 = 10 cm"]},
+{id:3,topic:"Data",level:"Rendah",title:"Modus",question:"Data nilai: 7, 8, 8, 9, 5, 8, 10. Berapakah modusnya?",options:["7","8","9","5"],correct:1,formula:"Modus = nilai paling sering muncul",steps:["Urutkan: 5, 7, 8, 8, 8, 9, 10","8 muncul 3 kali","Modus = 8"]},
+{id:4,topic:"Bilangan",level:"Rendah",title:"Perbandingan",question:"Tabungan Budi dan Sinta berbanding 3 : 5. Jika total Rp 160.000, berapa tabungan Sinta?",options:["Rp 60.000","Rp 100.000","Rp 80.000","Rp 120.000"],correct:1,formula:"Bagian = rasio / total rasio × total",steps:["Total rasio = 8","Sinta = 5/8 × 160.000","= Rp 100.000"]},
+{id:5,topic:"Aljabar",level:"HOTS",title:"SPLDV",question:"Harga 2 buku dan 3 pensil Rp 19.000. Harga 3 buku dan 1 pensil Rp 20.000. Berapa harga 1 buku?",options:["Rp 5.000","Rp 3.000","Rp 6.000","Rp 4.000"],correct:0,formula:"2x + 3y = 19.000 ; 3x + y = 20.000",steps:["Kalikan persamaan kedua dengan 3: 9x + 3y = 60.000","Kurangkan: 7x = 41.000","x = 5.000"]},
+{id:6,topic:"Bilangan",level:"Sedang",title:"Diskon",question:"Toko memberi diskon 20%. Jika harga awal baju Rp 150.000, berapa harga setelah diskon?",options:["Rp 120.000","Rp 130.000","Rp 110.000","Rp 125.000"],correct:0,formula:"Harga = awal × (1 − diskon)",steps:["Diskon = 30.000","Bayar = 150.000 − 30.000 = 120.000"]},
+{id:7,topic:"Geometri",level:"Rendah",title:"Keliling Persegi Panjang",question:"Panjang 12 cm dan lebar 8 cm. Berapakah kelilingnya?",options:["40 cm","96 cm","20 cm","48 cm"],correct:0,formula:"K = 2 × (p + l)",steps:["K = 2 × (12 + 8)","K = 40 cm"]},
+{id:8,topic:"Data",level:"Sedang",title:"Rata-rata",question:"Rata-rata nilai 4 siswa adalah 75. Setelah nilai Anton ditambah, rata-ratanya 78. Nilai Anton adalah...",options:["90","87","85","92"],correct:0,formula:"Mean = total / banyak data",steps:["Total 4 siswa = 300","Total 5 siswa = 390","Anton = 90"]},
+{id:9,topic:"Transformasi",level:"Sedang",title:"Refleksi Sumbu X",question:"Titik P(4, -3) dicerminkan terhadap sumbu X. Bayangan P' adalah...",options:["P'(4, 3)","P'(-4, -3)","P'(-4, 3)","P'(3, -4)"],correct:0,formula:"(x, y) ➔ (x, −y)",steps:["x tetap 4","y menjadi 3","P'(4, 3)"]},
+{id:10,topic:"Aljabar",level:"Rendah",title:"Penyederhanaan Aljabar",question:"Sederhanakan: 5a + 3b − 2a + 7b",options:["3a + 10b","7a + 10b","3a + 4b","10a + 3b"],correct:0,formula:"Kelompokkan suku sejenis",steps:["(5a − 2a) + (3b + 7b)","= 3a + 10b"]},
+{id:11,topic:"Geometri",level:"HOTS",title:"Volume Tabung",question:"Tabung berjari-jari 7 cm dan tinggi 10 cm. Berapa volumenya? (π = 22/7)",options:["1.540 cm³","1.450 cm³","770 cm³","3.080 cm³"],correct:0,formula:"V = π × r² × t",steps:["V = 22/7 × 7 × 7 × 10","V = 1.540 cm³"]},
+{id:12,topic:"Bilangan",level:"HOTS",title:"Pola Bilangan",question:"Suku ke-20 dari barisan 5, 8, 11, 14, ... adalah...",options:["62","65","59","68"],correct:0,formula:"Un = a + (n − 1)b",steps:["a = 5, b = 3, n = 20","U20 = 5 + 19 × 3 = 62"]}
+];
+
+const VIDEO_IDS={
+Bilangan:[["fXfTjLDZ0o8","Bilangan Bulat dan Sifat-sifatnya"],["klBr5xth8G4","Membandingkan Bilangan Pecahan"],["m546eyD1kI8","Operasi Bilangan Bulat"],["XIBU9ow8T1w","Bilangan Berpangkat dan Bentuk Akar (1)"],["60_6q3NxAjg","Bilangan Berpangkat dan Bentuk Akar (2)"]],
+Aljabar:[["5ykuESdSgy4","PLSV (Persamaan Linear Satu Variabel)"],["Y2K0Af3LEys","Aljabar"],["2EgqhtPnZ10","Materi Aljabar Kelas VII"],["NbTmyc4MaCo","Operasi Hitung Bentuk Aljabar"],["GbPkZ92QDLI","SPLDV"],["hFn9z6zSw5Q","SPLDV Metode Eliminasi dan Substitusi"],["ZhjnLsN7hM0","SPLDV Metode Substitusi"]],
+Geometri:[["JJaptwjRbxc","Teorema Pythagoras"],["qGFLgyQDDwA","Segitiga dan Segiempat"],["KuWAkDO1yPY","Pythagoras dan Pembahasan Soal"],["aRND4ozobKI","Penerapan Pythagoras"],["FkNEtXkLb2o","Kesebangunan Dua Segitiga"],["W29QecujCdQ","Kesebangunan dan Kekongruenan"],["RZUnF70ejOU","Bangun Ruang Sisi Lengkung"],["dHIK5TDQbNM","Luas Permukaan Tabung"],["eA6kUQkzj5s","Bangun Ruang Sisi Lengkung: Bola"],["CsnfxQID2mE","Pengukuran Bangun Ruang Tabung"]],
+Data:[["APDjLfxq6vY","Mean, Median, dan Modus"],["q8p2QrWzWLs","Statistika Kelas VII"],["fGgdjFoXTzk","Peluang Matematika Kelas VIII"],["GH472FHiQSE","Mean, Median, Modus, Kuartil, dan Desil"],["6CWz0-j1Upo","Peluang Kelas IX"]],
+Transformasi:[["oIWmYgGnbvI","Transformasi Geometri"],["TVOVmwn2a2U","Translasi"],["ukAyhbMfXfg","Rotasi"],["T5oPBj68J7w","Dilatasi"],["ZN08WYs4Sp8","Refleksi"],["tvc2uiPxaGw","Refleksi Transformasi Geometri"],["CKoFeOF98nQ","Translasi dan Refleksi"],["YUpaJG2vZ_8","Rotasi dan Dilatasi"]]
+};
+const TOPIC_LABEL={Bilangan:"Bilangan",Aljabar:"Aljabar",Geometri:"Geometri",Data:"Data & Peluang",Transformasi:"Transformasi"};
+const TOPIC_SUM={
+Bilangan:{f:"Bagian = rasio / jumlah rasio × total",t:"Gunakan perbandingan, persen, dan pola bilangan untuk menyelesaikan soal hitungan.",s:["Baca soal dan tentukan apa yang ditanya.","Tulis rumus yang sesuai (perbandingan, persen, atau pola).","Hitung dengan teliti lalu periksa satuannya."]},
+Aljabar:{f:"ax + b = c",t:"Variabel x berpangkat 1, a koefisien (a ≠ 0), b dan c konstanta.",s:["Pindahkan konstanta ke ruas lain.","Ubah tanda saat berpindah ruas.","Bagi kedua ruas dengan koefisien."]},
+Geometri:{f:"c² = a² + b²",t:"Rumus bangun datar dan bangun ruang; Pythagoras berlaku pada segitiga siku-siku.",s:["Gambar bangun dan tandai ukuran yang diketahui.","Pilih rumus keliling, luas, volume, atau Pythagoras.","Substitusi angka lalu hitung."]},
+Data:{f:"Mean = Total / Banyak Data",t:"Median nilai tengah setelah diurutkan; modus nilai paling sering muncul; peluang = kejadian / seluruh kejadian.",s:["Urutkan data dari terkecil ke terbesar.","Hitung mean, median, dan modus.","Untuk peluang, bagi banyak kejadian dengan seluruh kemungkinan."]},
+Transformasi:{f:"Refleksi sumbu X: (x, y) → (x, −y)",t:"Transformasi: translasi (geser), refleksi (cermin), rotasi (putar), dilatasi (skala).",s:["Tentukan jenis transformasinya.","Gunakan aturan koordinat yang sesuai.","Gambar bayangan untuk memeriksa hasil."]}
+};
+const SPECIAL={};
+const VIDEO_LESSONS={};
+Object.keys(VIDEO_IDS).forEach(t=>VIDEO_IDS[t].forEach(([id,ti],i)=>{
+  const k=t.toLowerCase()+(i+1),s=TOPIC_SUM[t],sp=SPECIAL[k]||{};
+  VIDEO_LESSONS[k]={title:`Materi: ${ti}`,youtubeId:id,duration:`${TOPIC_LABEL[t]} • Video ${i+1} dari ${VIDEO_IDS[t].length}`,formulaTitle:s.f,formulaText:s.t,steps:s.s,topic:t,label:ti};
+}));
+let videoFilter="ALL";
+function renderVideoGallery(){
+  const chips=["ALL",...Object.keys(VIDEO_IDS)];
+  document.getElementById('videoTopicChips').innerHTML=chips.map(c=>`<button onclick="videoFilter='${c}';renderVideoGallery()" class="px-3 py-1.5 rounded-full text-[11px] font-bold ${videoFilter===c?'bg-sky-600 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c==='ALL'?'Semua':TOPIC_LABEL[c]}</button>`).join('');
+  const keys=Object.keys(VIDEO_LESSONS).filter(k=>videoFilter==="ALL"||VIDEO_LESSONS[k].topic===videoFilter);
+  document.getElementById('videoCount').innerText=keys.length;
+  document.getElementById('videoGallery').innerHTML=keys.map(k=>{const l=VIDEO_LESSONS[k],on=k===activeVideoLessonKey;
+    return `<button onclick="selectVideoLesson('${k}',true)" class="text-left rounded-2xl overflow-hidden border-2 ${on?'border-sky-500 ring-2 ring-sky-200':'border-slate-200 hover:border-sky-300'} bg-white"><div class="relative aspect-video bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center"><img src="https://i.ytimg.com/vi/${l.youtubeId}/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover"><span class="relative w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-play"></i></span></div><div class="p-2"><span class="text-[10px] font-bold text-sky-600 uppercase">${TOPIC_LABEL[l.topic]}</span><p class="text-[11px] font-bold text-slate-700 line-clamp-2">${l.label}</p></div></button>`;}).join('');
+}
+
+const DEFAULT_STATE={name:"",class:"Kelas IX (SMP)",goal:"Menguasai Soal HOTS & Nilai Ujian Matematika > 85",history:[],skillMap:{Bilangan:0,Aljabar:0,Geometri:0,Data:0,Transformasi:0}};
+let studentState;
+try{studentState=JSON.parse(localStorage.getItem('gotka_state'))||JSON.parse(JSON.stringify(DEFAULT_STATE));}catch(e){studentState=JSON.parse(JSON.stringify(DEFAULT_STATE));}
+studentState.class="Kelas IX (SMP)";
+function persist(){try{localStorage.setItem('gotka_state',JSON.stringify(studentState));}catch(e){}}
+
+let activeQuizQuestions=[],activeQuizIndex=0,activeQuizCorrectCount=0,selectedOptionIndex=null,activeTopicScores={},activeVideoLessonKey="aljabar1";
+
+window.onload=function(){
+  if(!studentState.name||!studentState.name.trim())openNameModal();
+  updateUIFromState();renderBankSoalCards();renderHistoryTable();selectVideoLesson('aljabar1');
+};
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('-translate-x-full');}
+function openNameModal(){document.getElementById('modalInputName').value=studentState.name||"";document.getElementById('nameModal').classList.remove('hidden');}
+function saveNameFromModal(){
+  const n=document.getElementById('modalInputName').value.trim();
+  if(!n){alert("Silakan masukkan nama kamu dulu!");return;}
+  studentState.name=n;studentState.class="Kelas IX (SMP)";persist();
+  document.getElementById('nameModal').classList.add('hidden');updateUIFromState();
+}
+function switchTab(id){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.add('hidden'));
+  const t=document.getElementById('tab-'+id);if(t)t.classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.remove('bg-sky-600','text-white');b.classList.add('text-slate-300');});
+  const a=document.getElementById('nav-'+id);if(a){a.classList.add('bg-sky-600','text-white');a.classList.remove('text-slate-300');}
+  const titles={beranda:"Beranda Pembelajaran",diagnostic:"Know Your Level — Tes Diagnostik (20 Soal)",weakness:"Fix Your Weakness — Paket Plus (35 Soal)",master:"Master The Concept — Paket Pro (50 Soal)",banksoal:"Bank Soal & Latihan",skillmap:"Peta Kemampuan (Skill Map)",analisis:"Hasil & Analisis Latihan",kms:"Pusat Pengetahuan (KMS)",paket:"Paket Layanan GoTKA",profil:"Profil Pembelajar"};
+  document.getElementById('pageTitle').innerText=titles[id]||"GoTKA";
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateUIFromState(){
+  const s=studentState,name=s.name||"Siswa GoTKA",$=i=>document.getElementById(i);
+  $('userAvatarCircle').innerText=name.charAt(0).toUpperCase();
+  $('sidebarUserName').innerText=name+" 👋";$('topNavUser').innerText=name;$('heroStudentName').innerText=name;
+  $('inputStudentName').value=name;$('inputStudentClass').value=s.class;$('inputStudentGoal').value=s.goal;
+  const n=s.history.length;
+  if(n===0){
+    $('heroBadge').innerText="Siswa Baru • Belum Ada Data Tes";
+    $('heroDescription').innerHTML="Selamat datang di GoTKA! Ikuti <b>Tes Diagnostik (20 Soal)</b> dulu supaya sistem bisa memetakan kemampuan dan kelemahanmu.";
+    $('heroActionButtons').innerHTML=`<button onclick="startDiagnosticTest()" class="px-5 py-2.5 bg-yellow-400 text-slate-900 hover:bg-yellow-300 rounded-xl font-bold text-xs sm:text-sm shadow-md"><i class="fa-solid fa-compass"></i> Mulai Tes Diagnostik (20 Soal)</button><button onclick="switchTab('banksoal')" class="px-5 py-2.5 bg-white/20 hover:bg-white/30 border border-white/30 rounded-xl font-bold text-xs sm:text-sm"><i class="fa-solid fa-cubes"></i> Lihat Bank Soal</button>`;
+    $('dashTotalDrills').innerText="0 Soal";$('dashDrillSubtitle').innerText="Belum pernah tes";$('dashAccuracy').innerText="0%";
+    $('dashStrongest').innerText="Belum Dites";$('dashStrongestSub').innerText="Perlu diagnostik";$('dashWeakest').innerText="Belum Dites";$('dashWeakestSub').innerText="Ambil tes pertama";
+    $('recomBadge').innerText="Rekomendasi Awal GoTKA";$('recomTitle').innerText="Lakukan Tes Diagnostik Pertama";
+    $('recomDesc').innerText="GoTKA butuh hasil Tes Diagnostik (20 Soal) pertamamu untuk memetakan kekuatan dan kelemahan.";
+    $('recomBtn').innerHTML=`<i class="fa-solid fa-play"></i> Ambil Tes Diagnostik (20 Soal)`;$('recomBtn').onclick=()=>startDiagnosticTest();
+    [['Rendah',0],['Sedang',0],['Hots',0]].forEach(([k,v])=>{$('lvl'+k+'Val').innerText=v+"%";$('bar'+k).style.width=v+"%";});
+  }else{
+    let tot=0,acc=0;s.history.forEach(h=>{tot+=h.total;acc+=parseInt(h.accuracy);});
+    const avg=Math.round(acc/n),sorted=Object.keys(s.skillMap).sort((a,b)=>s.skillMap[b]-s.skillMap[a]),st=sorted[0],wk=sorted[sorted.length-1];
+    $('heroBadge').innerText="Personalized Learning Active";
+    $('heroDescription').innerHTML=`Penguasaan materimu saat ini <b class="text-yellow-300">${avg}%</b>. Kelemahan utamamu ada pada <b>${wk}</b>.`;
+    $('heroActionButtons').innerHTML=`<button onclick="switchTab('weakness')" class="px-5 py-2.5 bg-white text-sky-700 rounded-xl font-bold text-xs sm:text-sm shadow-md"><i class="fa-solid fa-bullseye text-rose-500"></i> Perbaiki Kelemahan (${wk})</button><button onclick="switchTab('master')" class="px-5 py-2.5 bg-sky-500/30 border border-white/30 rounded-xl font-bold text-xs sm:text-sm"><i class="fa-solid fa-play text-yellow-300"></i> Modul Video (Pro)</button>`;
+    $('dashTotalDrills').innerText=tot+" Soal";$('dashDrillSubtitle').innerText=n+" sesi selesai";$('dashAccuracy').innerText=avg+"%";
+    $('dashStrongest').innerText=st+" ("+s.skillMap[st]+"%)";$('dashStrongestSub').innerText="Penguasaan Terbaik";
+    $('dashWeakest').innerText="🔴 "+wk+" ("+s.skillMap[wk]+"%)";$('dashWeakestSub').innerText="Perlu Penguatan Segera";
+    $('recomBadge').innerText="Rekomendasi Adaptif GoTKA";$('recomTitle').innerText="Fokus Berikutnya: "+wk;
+    $('recomDesc').innerText=`Akurasi ${wk} saat ini ${s.skillMap[wk]}%. Disarankan Latihan Remedial 10 Soal dan menonton video pembahasan.`;
+    $('recomBtn').innerHTML=`<i class="fa-solid fa-play"></i> Mulai Remedial ${wk} (10 Soal)`;$('recomBtn').onclick=()=>startSpecificQuiz(wk,10);
+    $('weaknessTopicTitle').innerText=wk;$('weaknessTopicSub').innerText=`Jalur remedial khusus untuk memperkuat ${wk}.`;
+    const r=Math.min(100,avg+15),h=Math.max(20,avg-20);
+    $('lvlRendahVal').innerText=r+"%";$('barRendah').style.width=r+"%";$('lvlSedangVal').innerText=avg+"%";$('barSedang').style.width=avg+"%";$('lvlHotsVal').innerText=h+"%";$('barHots').style.width=h+"%";
+  }
+  renderSkillMapBars();
+}
+function renderSkillMapBars(){
+  let html='';
+  for(const t in studentState.skillMap){
+    const v=studentState.skillMap[t],c=v>=80?'bg-emerald-500':v>=60?'bg-sky-500':v>0?'bg-rose-500':'bg-slate-300',x=v>=80?'text-emerald-600':v>=60?'text-sky-600':v>0?'text-rose-500':'text-slate-400',l=v>=80?'Sangat Baik':v>=60?'Cukup':v>0?'Perlu Perbaikan':'Belum Dites';
+    html+=`<div><div class="flex justify-between text-xs font-bold mb-1"><span>${t}</span><span class="${x}">${v}% (${l})</span></div><div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden"><div class="${c} h-full rounded-full transition-all duration-500" style="width:${v}%"></div></div></div>`;
+  }
+  ['dashSkillBars','skillMapBars'].forEach(i=>{const e=document.getElementById(i);if(e)e.innerHTML=html;});
+}
+function startSpecificQuiz(topic,count=10){
+  activeQuizQuestions=generateQuestionSet(count,topic);activeQuizIndex=0;activeQuizCorrectCount=0;activeTopicScores={};
+  document.getElementById('quizSessionTitle').innerText=`LATIHAN ${topic.toUpperCase()} (${count} SOAL)`;openQuizModal();
+}
+function startQuizForWeakestTopic(){const s=Object.keys(studentState.skillMap).sort((a,b)=>studentState.skillMap[a]-studentState.skillMap[b]);startSpecificQuiz(s[0]||"Aljabar",10);}
+function startQuizForActiveLesson(){startSpecificQuiz(VIDEO_LESSONS[activeVideoLessonKey].topic,10);}
+function openQuizModal(){document.getElementById('quizModal').classList.remove('hidden');renderCurrentQuizQuestion();}
+function closeQuizModal(){document.getElementById('quizModal').classList.add('hidden');}
+function renderCurrentQuizQuestion(){
+  const q=activeQuizQuestions[activeQuizIndex];selectedOptionIndex=null;
+  document.getElementById('quizProgressText').innerText=`Soal ${activeQuizIndex+1} dari ${activeQuizQuestions.length}`;
+  document.getElementById('quizBadgeTopic').innerText=q.topic;document.getElementById('quizBadgeLevel').innerText="Level "+q.level;
+  document.getElementById('quizQuestionText').innerText=q.question;
+  document.getElementById('quizOptionsContainer').innerHTML=q.options.map((o,i)=>`<button onclick="selectOption(${i})" id="opt-btn-${i}" class="w-full text-left p-3.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl font-semibold text-xs flex items-center gap-3"><span class="w-6 h-6 rounded-lg bg-white border border-slate-300 flex items-center justify-center font-bold text-slate-500 text-[11px] shrink-0">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join('');
+  document.getElementById('quizFeedbackBox').classList.add('hidden');
+  document.getElementById('btnSubmitAnswer').classList.remove('hidden');document.getElementById('btnNextQuestion').classList.add('hidden');
+  document.getElementById('quizStatusFooter').innerText="Pilih salah satu jawaban";
+}
+function selectOption(i){
+  selectedOptionIndex=i;
+  document.querySelectorAll('#quizOptionsContainer button').forEach((b,k)=>{['border-sky-500','bg-sky-50','ring-2','ring-sky-300'].forEach(c=>b.classList.toggle(c,k===i));});
+  document.getElementById('quizStatusFooter').innerText="Klik Submit Jawaban";
+}
+function submitAnswer(){
+  if(selectedOptionIndex===null){alert("Pilih salah satu jawaban dulu!");return;}
+  const q=activeQuizQuestions[activeQuizIndex],ok=selectedOptionIndex===q.correct;
+  if(ok){activeQuizCorrectCount++;activeTopicScores[q.topic]=(activeTopicScores[q.topic]||0)+100;}
+  document.querySelectorAll('#quizOptionsContainer button').forEach(b=>b.disabled=true);
+  document.getElementById('opt-btn-'+q.correct).classList.add('bg-emerald-100','border-emerald-500');
+  if(!ok)document.getElementById('opt-btn-'+selectedOptionIndex).classList.add('bg-rose-100','border-rose-500');
+  const fb=document.getElementById('quizFeedbackBox');fb.classList.remove('hidden');
+  fb.className="p-4 rounded-2xl space-y-3 text-xs "+(ok?"bg-emerald-50 border border-emerald-200":"bg-rose-50 border border-rose-200");
+  document.getElementById('feedbackHeader').innerHTML=ok?`<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Jawaban Kamu Benar!</span>`:`<span class="text-rose-600"><i class="fa-solid fa-circle-xmark"></i> Belum Tepat — jawaban benar: ${String.fromCharCode(65+q.correct)}</span>`;
+  document.getElementById('explanationContent').innerHTML=`<p class="font-bold">📚 Konsep & Rumus:</p><div class="p-2 bg-slate-100 rounded border text-sky-800 font-bold">${q.formula}</div><p class="font-bold pt-1">Langkah Penyelesaian:</p><ul class="space-y-1 text-slate-600">${q.steps.map((s,i)=>`<li>${i+1}. ${s}</li>`).join('')}</ul>`;
+  document.getElementById('btnSubmitAnswer').classList.add('hidden');document.getElementById('btnNextQuestion').classList.remove('hidden');
+  document.getElementById('quizStatusFooter').innerText="Pelajari pembahasan lalu klik Lanjut.";
+}
+function nextQuestionInQuiz(){activeQuizIndex++;if(activeQuizIndex<activeQuizQuestions.length)renderCurrentQuizQuestion();else finishQuizSession();}
+function finishQuizSession(){
+  closeQuizModal();const total=activeQuizQuestions.length,c=activeQuizCorrectCount,acc=Math.round(c/total*100);
+  recordTestCompletion(document.getElementById('quizSessionTitle').innerText,c,total);
+  alert(`🎉 Sesi selesai!\n\nSkor: ${acc}%\nBenar: ${c} dari ${total} soal.\n\nSkill Map dan rekomendasimu sudah diperbarui.`);
+  switchTab('beranda');
+}
+function recordTestCompletion(name,c,total){
+  const acc=Math.round(c/total*100);
+  studentState.history.unshift({date:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),session:name,score:acc,correct:c,total:total,accuracy:acc+"%"});
+  for(const t in studentState.skillMap){studentState.skillMap[t]=studentState.skillMap[t]===0?Math.max(40,acc):Math.round((studentState.skillMap[t]+acc)/2);}
+  persist();updateUIFromState();renderHistoryTable();
+}
+function renderBankSoalCards(){
+  const c=document.getElementById('bankSoalGrid'),tf=document.getElementById('filterTopic').value,lf=document.getElementById('filterLevel').value;
+  const f=MASTER_QUESTIONS.filter(q=>(tf==="ALL"||q.topic===tf)&&(lf==="ALL"||q.level===lf));
+  c.innerHTML=f.length?f.map(q=>`<div class="p-5 bg-slate-50 border rounded-2xl space-y-3 hover:border-sky-300 flex flex-col justify-between"><div class="space-y-2"><div class="flex justify-between"><span class="bg-sky-100 text-sky-700 font-bold text-[10px] px-2.5 py-0.5 rounded-md uppercase">${q.topic}</span><span class="text-[10px] font-bold text-slate-400">Level ${q.level}</span></div><h4 class="font-bold text-xs">${q.title}</h4><p class="text-xs text-slate-600">${q.question}</p></div><button onclick="startSpecificQuiz('${q.topic}',10)" class="w-full py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-bold text-xs"><i class="fa-solid fa-pen-to-square"></i> Kerjakan Latihan (10 Soal)</button></div>`).join(''):`<p class="col-span-3 text-xs text-slate-400 py-8 text-center">Tidak ada soal untuk filter ini.</p>`;
+}
+function renderHistoryTable(){
+  const b=document.getElementById('historyTableBody');
+  b.innerHTML=studentState.history.length?studentState.history.map(h=>`<tr class="border-b hover:bg-slate-50"><td class="p-3 text-[11px] text-slate-500">${h.date}</td><td class="p-3 font-bold text-slate-800">${h.session}</td><td class="p-3 font-extrabold text-sky-600">${h.score}</td><td class="p-3">${h.correct} / ${h.total}</td><td class="p-3 font-bold text-emerald-600">${h.accuracy}</td></tr>`).join(''):`<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat. Kerjakan Tes Diagnostik dulu.</td></tr>`;
+}
+function selectVideoLesson(k,scroll){
+  const l=VIDEO_LESSONS[k];if(!l)return;activeVideoLessonKey=k;
+  document.getElementById('videoTopicTitle').innerText=l.title;document.getElementById('videoYoutubeIdText').innerText="YouTube ID: "+l.youtubeId;
+  document.getElementById('videoStage').innerHTML=`<img src="https://i.ytimg.com/vi/${l.youtubeId}/hqdefault.jpg" alt="" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-black/25"></div><button onclick="playVideo()" class="absolute inset-0 w-full flex flex-col items-center justify-center gap-3 text-white"><span class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center text-2xl shadow-xl"><i class="fa-solid fa-play ml-1"></i></span><span class="text-xs font-bold bg-black/55 px-3 py-1.5 rounded-full max-w-[90%] truncate">${l.title}</span></button>`;
+  document.getElementById('videoDurationText').innerText=l.duration;document.getElementById('ytLink').href="https://www.youtube.com/watch?v="+l.youtubeId;
+  document.getElementById('summaryFormulaTitle').innerHTML=`Rumus: <span class="bg-white px-2 py-0.5 rounded border border-sky-300">${l.formulaTitle}</span>`;
+  document.getElementById('summaryFormulaText').innerText=l.formulaText;document.getElementById('summaryStepsList').innerHTML=l.steps.map(s=>`<li>${s}</li>`).join('');
+  renderVideoGallery();
+  if(scroll)document.getElementById('videoStage').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function playVideo(){
+  const l=VIDEO_LESSONS[activeVideoLessonKey];
+  if(/claude|anthropic/i.test(location.hostname)){window.open("https://www.youtube.com/watch?v="+l.youtubeId,"_blank","noopener");return;}
+  document.getElementById('videoStage').innerHTML=`<iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/${l.youtubeId}?rel=0&autoplay=1" title="Video Pembelajaran" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+}
+function confirmVideoWatched(){alert("✅ Terima kasih! Silakan klik 'Latihan Topik Ini' untuk menguji pemahamanmu.");}
+function switchKmsSubTab(t){
+  const m={faq:['kmsSubFaq','kmsTabFaq'],ssd:['kmsSubSsd','kmsTabSsd'],kamus:['kmsSubKamus','kmsTabKamus']};
+  for(const k in m){const on=k===t;document.getElementById(m[k][0]).classList.toggle('hidden',!on);document.getElementById(m[k][1]).className="pb-3 border-b-2 "+(on?"border-purple-600 text-purple-600":"border-transparent text-slate-400");}
+}
+function toggleAccordion(id){document.getElementById(id).classList.toggle('hidden');}
+function filterDictionary(){const q=document.getElementById('dictSearchInput').value.toLowerCase();document.querySelectorAll('#dictGrid .dict-item').forEach(i=>i.style.display=i.innerText.toLowerCase().includes(q)?"block":"none");}
+function saveStudentProfile(){
+  studentState.name=document.getElementById('inputStudentName').value.trim();studentState.class="Kelas IX (SMP)";studentState.goal=document.getElementById('inputStudentGoal').value.trim();
+  persist();updateUIFromState();alert("✅ Profil berhasil diperbarui!");
+}
+</script>
+<script>
+/* GoTKA - Soal Tambahan: bergambar, soal cerita, HOTS.
+   Free = 40 soal, Plus = 85 soal, Pro = 150 soal per sesi (acak tiap kali). */
+(function () {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[R(0, a.length - 1)];
+  const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => { const g = gcd(a, b); return `${a / g}/${b / g}`; };
+  const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+  const nf = n => Number(n).toLocaleString('id-ID');
+  const FILL = ['Semua jawaban salah', 'Tidak dapat ditentukan', 'Data tidak cukup'];
+
+  const Q = (t, l, ti, q, a, w, f, s, v) => {
+    a = String(a);
+    const o = [...new Set(w.map(String))].filter(x => x !== a).slice(0, 3);
+    let i = 0; while (o.length < 3) o.push(FILL[i++]);
+    const all = shuf([a, ...o]);
+    return { topic: t, level: l, title: ti, question: q, options: all, correct: all.indexOf(a), formula: f, steps: s, svg: v || '' };
+  };
+
+  // ---------- SVG helpers ----------
+  const S = 'fill="#e0f2fe" stroke="#0369a1" stroke-width="2"';
+  const tx = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="#334155" font-size="12" font-weight="700" font-family="sans-serif">${s}</text>`;
+  const svg = (c, w = 240, h = 170) => `<svg viewBox="0 0 ${w} ${h}" class="mx-auto w-full max-w-xs" style="overflow:visible">${c}</svg>`;
+  const tri = (la, lb, lc) => `<polygon points="40,140 200,140 40,30" ${S}/><path d="M40 128h12v12" fill="none" stroke="#0369a1"/>${tx(120, 158, la)}${tx(34, 90, lb, 'end')}${tx(128, 78, lc, 'start')}`;
+  const bars = (v, lb) => { const m = Math.max(...v); return svg(v.map((x, i) => { const h = Math.round(x / m * 90), X = 20 + i * 43; return `<rect x="${X}" y="${130 - h}" width="30" height="${h}" fill="#38bdf8"/>` + tx(X + 15, 126 - h, x) + tx(X + 15, 146, lb[i]); }).join('') + '<line x1="10" y1="130" x2="235" y2="130" stroke="#64748b"/>'); };
+  const coord = (pts, ln) => {
+    let g = '';
+    for (let i = -6; i <= 6; i++) g += `<line x1="${120 + 18 * i}" y1="5" x2="${120 + 18 * i}" y2="185" stroke="#e2e8f0"/>`;
+    for (let j = -5; j <= 5; j++) g += `<line x1="12" y1="${95 - 18 * j}" x2="228" y2="${95 - 18 * j}" stroke="#e2e8f0"/>`;
+    g += '<line x1="12" y1="95" x2="228" y2="95" stroke="#334155" stroke-width="1.5"/><line x1="120" y1="5" x2="120" y2="185" stroke="#334155" stroke-width="1.5"/>' + tx(226, 88, 'x', 'end') + tx(126, 14, 'y', 'start');
+    if (ln) g += `<line x1="${120 + 18 * ln[0]}" y1="${95 - 18 * ln[1]}" x2="${120 + 18 * ln[2]}" y2="${95 - 18 * ln[3]}" stroke="#0369a1" stroke-width="2"/>`;
+    pts.forEach(p => { g += `<circle cx="${120 + 18 * p[0]}" cy="${95 - 18 * p[1]}" r="4" fill="#e11d48"/>` + tx(120 + 18 * p[0] + 7, 95 - 18 * p[1] - 7, p[2], 'start'); });
+    return svg(g, 240, 190);
+  };
+  const T3 = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10]];
+  const pt = (x, y) => `(${x}, ${y})`;
+  const rnd = (lo, hi) => { let v; do v = R(lo, hi); while (v === 0); return v; };
+
+  // ---------- GENERATORS: {t: topik, l: level, f: fungsi} ----------
+  const G = [
+    { t: 'Geometri', l: 'Sedang', f: () => { let [a, b, c] = pick(T3), k = R(1, 2); a *= k; b *= k; c *= k;
+      return Q('Geometri', 'Sedang', 'Teorema Pythagoras', 'Perhatikan gambar. Berapa panjang sisi miring segitiga siku-siku tersebut?', c + ' cm', [(a + b) + ' cm', (c + 1) + ' cm', (c - 1) + ' cm'], 'c² = a² + b²', [`a² + b² = ${a * a} + ${b * b} = ${a * a + b * b}`, `c = √${a * a + b * b} = ${c} cm`], svg(tri(a + ' cm', b + ' cm', '?'))); } },
+    { t: 'Geometri', l: 'HOTS', f: () => { let [a, b, c] = pick(T3), k = R(1, 2); a *= k; b *= k; c *= k;
+      return Q('Geometri', 'HOTS', 'Pythagoras - Soal Cerita', `Sebuah tangga sepanjang ${c} m disandarkan pada dinding. Jarak kaki tangga ke dinding ${a} m (lihat gambar). Berapa tinggi ujung tangga dari tanah?`, b + ' m', [a + ' m', (a + b) + ' m', (b + 1) + ' m'], 'b² = c² − a²', [`b² = ${c * c} − ${a * a} = ${b * b}`, `b = √${b * b} = ${b} m`], svg(tri(a + ' m', '?', c + ' m'))); } },
+    { t: 'Geometri', l: 'Rendah', f: () => { const p = R(6, 20), l = R(3, p - 1), k = Math.random() < .5;
+      const v = `<rect x="40" y="40" width="160" height="90" ${S}/>` + tx(120, 152, p + ' cm') + tx(206, 88, l + ' cm', 'start');
+      return k ? Q('Geometri', 'Rendah', 'Keliling Persegi Panjang', 'Berapa keliling persegi panjang pada gambar?', 2 * (p + l) + ' cm', [p * l + ' cm', (p + l) + ' cm', 2 * p * l + ' cm'], 'K = 2 × (p + l)', [`K = 2 × (${p} + ${l})`, `K = ${2 * (p + l)} cm`], svg(v))
+        : Q('Geometri', 'Rendah', 'Luas Persegi Panjang', 'Berapa luas persegi panjang pada gambar?', p * l + ' cm²', [2 * (p + l) + ' cm²', (p + l) + ' cm²', 2 * p * l + ' cm²'], 'L = p × l', [`L = ${p} × ${l}`, `L = ${p * l} cm²`], svg(v)); } },
+    { t: 'Geometri', l: 'Sedang', f: () => { const k = R(1, 3), r = 7 * k, g = Math.random() < .5;
+      const v = svg(`<circle cx="120" cy="85" r="60" ${S}/><line x1="120" y1="85" x2="180" y2="85" stroke="#0369a1" stroke-width="2"/><circle cx="120" cy="85" r="3" fill="#0369a1"/>` + tx(150, 78, 'r = ' + r + ' cm'));
+      return g ? Q('Geometri', 'Sedang', 'Luas Lingkaran', 'Berapa luas lingkaran pada gambar? (π = 22/7)', 154 * k * k + ' cm²', [44 * k + ' cm²', 308 * k * k + ' cm²', 77 * k * k + ' cm²'], 'L = π × r²', [`L = 22/7 × ${r} × ${r}`, `L = ${154 * k * k} cm²`], v)
+        : Q('Geometri', 'Sedang', 'Keliling Lingkaran', 'Berapa keliling lingkaran pada gambar? (π = 22/7)', 44 * k + ' cm', [22 * k + ' cm', 88 * k + ' cm', 154 * k * k + ' cm'], 'K = 2 × π × r', [`K = 2 × 22/7 × ${r}`, `K = ${44 * k} cm`], v); } },
+    { t: 'Geometri', l: 'HOTS', f: () => { const k = R(1, 2), r = 7 * k, t = R(5, 15), V = 154 * k * k * t;
+      return Q('Geometri', 'HOTS', 'Volume Tabung', `Sebuah drum berbentuk tabung memiliki jari-jari ${r} cm dan tinggi ${t} cm (lihat gambar). Berapa volumenya? (π = 22/7)`, nf(V) + ' cm³', [nf(44 * k * t) + ' cm³', nf(2 * V) + ' cm³', nf(Math.round(V / 3)) + ' cm³'], 'V = π × r² × t', [`V = 22/7 × ${r} × ${r} × ${t}`, `V = ${nf(V)} cm³`],
+        svg(`<path d="M70 40v90a50 14 0 0 0 100 0V40" ${S}/><ellipse cx="120" cy="40" rx="50" ry="14" ${S}/><line x1="120" y1="40" x2="170" y2="40" stroke="#0369a1" stroke-width="2"/>` + tx(145, 34, 'r = ' + r + ' cm') + tx(64, 90, 't = ' + t + ' cm', 'end'))); } },
+    { t: 'Geometri', l: 'Sedang', f: () => { const a = R(4, 10), b = a + 2 * R(1, 4), t = 2 * R(2, 6), L = (a + b) * t / 2;
+      return Q('Geometri', 'Sedang', 'Luas Trapesium', 'Berapa luas trapesium pada gambar?', L + ' cm²', [a * b + ' cm²', (a + b) * t + ' cm²', (L + t) + ' cm²'], 'L = ½ × (a + b) × t', [`L = ½ × (${a} + ${b}) × ${t}`, `L = ${L} cm²`],
+        svg(`<polygon points="70,40 170,40 220,120 20,120" ${S}/><line x1="170" y1="40" x2="170" y2="120" stroke="#0369a1" stroke-dasharray="4"/>` + tx(120, 32, a + ' cm') + tx(120, 138, b + ' cm') + tx(176, 85, t + ' cm', 'start'))); } },
+    { t: 'Geometri', l: 'Rendah', f: () => { const A = R(30, 80), B = R(30, 80), x = 180 - A - B;
+      return Q('Geometri', 'Rendah', 'Jumlah Sudut Segitiga', 'Perhatikan gambar. Berapa besar sudut x?', x + '°', [(180 - A) + '°', (360 - A - B) + '°', (A + B) + '°'], 'Jumlah sudut segitiga = 180°', [`x = 180° − ${A}° − ${B}°`, `x = ${x}°`],
+        svg(`<polygon points="30,140 210,140 120,30" ${S}/>` + tx(48, 132, A + '°', 'start') + tx(192, 132, B + '°', 'end') + tx(120, 62, 'x'))); } },
+    { t: 'Geometri', l: 'Sedang', f: () => { const p = R(3, 10), l = R(2, 6), t = R(2, 8), g = Math.random() < .5, V = p * l * t, LP = 2 * (p * l + p * t + l * t);
+      const v = svg(`<polygon points="40,60 160,60 160,130 40,130" ${S}/><polygon points="40,60 70,35 190,35 160,60" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/><polygon points="160,60 190,35 190,105 160,130" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"/>` + tx(100, 148, p + ' cm') + tx(198, 72, l + ' cm', 'start') + tx(32, 98, t + ' cm', 'end'));
+      return g ? Q('Geometri', 'Sedang', 'Volume Balok', 'Berapa volume balok pada gambar?', V + ' cm³', [LP + ' cm³', (p + l + t) + ' cm³', (p * l + t) + ' cm³'], 'V = p × l × t', [`V = ${p} × ${l} × ${t}`, `V = ${V} cm³`], v)
+        : Q('Geometri', 'Sedang', 'Luas Permukaan Balok', 'Berapa luas permukaan balok pada gambar?', LP + ' cm²', [V + ' cm²', (p * l + p * t + l * t) + ' cm²', (LP + 2 * p) + ' cm²'], 'L = 2(pl + pt + lt)', [`L = 2(${p * l} + ${p * t} + ${l * t})`, `L = ${LP} cm²`], v); } },
+    { t: 'Geometri', l: 'HOTS', f: () => { const p = 2 * R(3, 7), l = R(4, 9), t = 2 * R(2, 5), L = p * l + p * t / 2;
+      return Q('Geometri', 'HOTS', 'Luas Bangun Gabungan', 'Bangun pada gambar terdiri dari persegi panjang dan segitiga. Berapa luas seluruh bangun?', L + ' cm²', [p * l + ' cm²', (p * l + p * t) + ' cm²', (p * l + t) + ' cm²'], 'L = L persegi panjang + L segitiga', [`L persegi panjang = ${p} × ${l} = ${p * l}`, `L segitiga = ½ × ${p} × ${t} = ${p * t / 2}`, `Total = ${L} cm²`],
+        svg(`<rect x="50" y="70" width="140" height="70" ${S}/><polygon points="50,70 190,70 120,22" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/><line x1="120" y1="22" x2="120" y2="70" stroke="#0369a1" stroke-dasharray="4"/>` + tx(120, 158, p + ' cm') + tx(196, 110, l + ' cm', 'start') + tx(126, 50, t + ' cm', 'start'))); } },
+    { t: 'Geometri', l: 'HOTS', f: () => { const h = pick([120, 150, 160, 180]), s = 100, S2 = R(4, 12) * 50, H = h * S2 / s;
+      return Q('Geometri', 'HOTS', 'Kesebangunan - Bayangan', `Seorang anak setinggi ${h} cm memiliki bayangan ${s} cm. Pada saat yang sama, bayangan sebuah pohon ${S2} cm (lihat gambar). Berapa tinggi pohon?`, nf(H) + ' cm', [nf(h + S2 - s) + ' cm', nf(Math.round(S2 * s / h)) + ' cm', nf(H / 2) + ' cm'], 'tinggi₁ / bayangan₁ = tinggi₂ / bayangan₂', [`${h} / ${s} = H / ${S2}`, `H = ${h} × ${S2} / ${s} = ${nf(H)} cm`],
+        svg(`<polygon points="20,140 70,140 20,100" ${S}/><polygon points="100,140 220,140 100,40" ${S}/>` + tx(45, 156, s + ' cm') + tx(14, 124, h + ' cm', 'end') + tx(160, 156, S2 + ' cm') + tx(94, 94, '?', 'end'))); } },
+    { t: 'Geometri', l: 'HOTS', f: () => { const k = pick([2, 3]), r = 7 * k, c = R(2, 9) * 1000, A = 154 * k * k;
+      return Q('Geometri', 'HOTS', 'Luas Lingkaran - Soal Cerita', `Taman berbentuk lingkaran berjari-jari ${r} m (lihat gambar) akan ditanami rumput seharga ${rp(c)} per m². Berapa total biayanya? (π = 22/7)`, rp(A * c), [rp(44 * k * c), rp(2 * A * c), rp(A / 2 * c)], 'Biaya = Luas × harga per m²', [`L = 22/7 × ${r} × ${r} = ${A} m²`, `Biaya = ${A} × ${nf(c)} = ${rp(A * c)}`],
+        svg(`<circle cx="120" cy="85" r="60" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/><line x1="120" y1="85" x2="180" y2="85" stroke="#15803d" stroke-width="2"/>` + tx(150, 78, 'r = ' + r + ' m'))); } },
+    { t: 'Data', l: 'Sedang', f: () => { const lb = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum'], v = [R(10, 40), R(10, 40), R(10, 40), R(10, 40)]; let last = R(10, 40); last += (5 - (v.reduce((a, b) => a + b, 0) + last) % 5) % 5; v.push(last);
+      const sum = v.reduce((a, b) => a + b, 0), mean = sum / 5, mx = Math.max(...v), mn = Math.min(...v), g = Math.random() < .5;
+      return g ? Q('Data', 'Sedang', 'Diagram Batang - Rata-rata', 'Diagram menunjukkan jumlah buku terjual selama 5 hari. Berapa rata-rata buku terjual per hari?', mean, [mean + 2, mean - 2, mx], 'Mean = jumlah data / banyak data', [`Jumlah = ${v.join(' + ')} = ${sum}`, `Mean = ${sum} / 5 = ${mean}`], bars(v, lb))
+        : Q('Data', 'Sedang', 'Diagram Batang - Selisih', 'Diagram menunjukkan jumlah buku terjual selama 5 hari. Berapa selisih penjualan tertinggi dan terendah?', mx - mn, [mx + mn, mx, mn], 'Selisih = nilai terbesar − nilai terkecil', [`Tertinggi = ${mx}, terendah = ${mn}`, `Selisih = ${mx - mn}`], bars(v, lb)); } },
+    { t: 'Data', l: 'Rendah', f: () => { const m = R(5, 9); let o = [4, 5, 6, 7, 8, 9, 10].filter(x => x !== m); o = shuf(o).slice(0, 4); const d = shuf([m, m, m, ...o]), s = [...d].sort((a, b) => a - b), med = s[3], mode = Math.random() < .5;
+      return mode ? Q('Data', 'Rendah', 'Modus', `Data nilai: ${d.join(', ')}. Berapa modusnya?`, m, [med + 1, Math.max(...d), Math.min(...d)], 'Modus = nilai yang paling sering muncul', [`Urutan: ${s.join(', ')}`, `${m} muncul 3 kali, jadi modus = ${m}`])
+        : Q('Data', 'Rendah', 'Median', `Data nilai: ${d.join(', ')}. Berapa mediannya?`, med, [m + (m === med ? 1 : 0), s[2] + 1, s[4] + 1], 'Median = nilai tengah setelah diurutkan', [`Urutan: ${s.join(', ')}`, `Nilai ke-4 (tengah) = ${med}`]); } },
+    { t: 'Data', l: 'HOTS', f: () => { const n = R(3, 6), m = R(60, 80), d = R(1, 3), A = (n + 1) * (m + d) - n * m;
+      return Q('Data', 'HOTS', 'Rata-rata Gabungan', `Rata-rata nilai ${n} siswa adalah ${m}. Setelah nilai Anton ditambahkan, rata-ratanya menjadi ${m + d}. Berapa nilai Anton?`, A, [m + d, A + n, A - d], 'Nilai baru = total baru − total lama', [`Total lama = ${n} × ${m} = ${n * m}`, `Total baru = ${n + 1} × ${m + d} = ${(n + 1) * (m + d)}`, `Nilai Anton = ${A}`]); } },
+    { t: 'Data', l: 'Sedang', f: () => { const m = R(2, 8), b = R(2, 8), h = R(2, 8), T = m + b + h, w = pick([['merah', m], ['biru', b], ['hijau', h]]);
+      return Q('Data', 'Sedang', 'Peluang Kelereng', `Dalam kantong ada ${m} kelereng merah, ${b} biru, dan ${h} hijau. Satu kelereng diambil acak. Berapa peluang terambil kelereng ${w[0]}?`, fr(w[1], T), [fr(T - w[1], T), fr(w[1], T - w[1]), fr(w[1] + 1, T)], 'P(A) = banyak kejadian A / banyak seluruh kejadian', [`Total kelereng = ${T}`, `P = ${w[1]}/${T} = ${fr(w[1], T)}`]); } },
+    { t: 'Data', l: 'HOTS', f: () => { const s = R(3, 11), c = 6 - Math.abs(s - 7);
+      return Q('Data', 'HOTS', 'Peluang Dua Dadu', `Dua dadu dilempar bersamaan. Berapa peluang jumlah kedua mata dadu sama dengan ${s}?`, fr(c, 36), [fr(c + 1, 36), fr(c, 12), fr(1, s)], 'P = n(A) / n(S), n(S) = 36', [`Pasangan berjumlah ${s} ada ${c}`, `P = ${c}/36 = ${fr(c, 36)}`]); } },
+    { t: 'Aljabar', l: 'Rendah', f: () => { const a = R(2, 9), x = R(2, 12), b = R(1, 15), neg = Math.random() < .5, c = neg ? a * x - b : a * x + b;
+      return Q('Aljabar', 'Rendah', 'PLSV', `Tentukan nilai x dari persamaan ${a}x ${neg ? '−' : '+'} ${b} = ${c}.`, x, [x + 1, x - 1, x + 2], 'Pindahkan konstanta, lalu bagi koefisien', [`${a}x = ${c} ${neg ? '+' : '−'} ${b} = ${a * x}`, `x = ${a * x} / ${a} = ${x}`]); } },
+    { t: 'Aljabar', l: 'HOTS', f: () => { let a1, b1, a2, b2; do { a1 = R(1, 4); b1 = R(1, 4); a2 = R(1, 4); b2 = R(1, 4); } while (a1 * b2 === a2 * b1);
+      const x = R(2, 8), y = R(1, 6), c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y, [i1, i2] = pick([['buku', 'pensil'], ['bakso', 'es teh'], ['jeruk', 'apel']]);
+      return Q('Aljabar', 'HOTS', 'SPLDV - Soal Cerita', `Harga ${a1} ${i1} dan ${b1} ${i2} adalah ${rp(c1 * 1000)}. Harga ${a2} ${i1} dan ${b2} ${i2} adalah ${rp(c2 * 1000)}. Berapa harga 1 ${i1}?`, rp(x * 1000), [rp(y * 1000), rp((x + y) * 1000), rp((x + 1) * 1000)], `${a1}x + ${b1}y = ${c1}.000 ; ${a2}x + ${b2}y = ${c2}.000`, ['Misalkan x = harga ' + i1 + ', y = harga ' + i2, 'Selesaikan dengan eliminasi/substitusi', `x = ${x}.000 dan y = ${y}.000`]); } },
+    { t: 'Aljabar', l: 'HOTS', f: () => { const a = R(2, 5), b = R(1, 9), q = R(3, 9), r = R(1, a - 1), c = b + a * q + r;
+      return Q('Aljabar', 'HOTS', 'Pertidaksamaan Linear', `Bilangan bulat terbesar x yang memenuhi ${a}x + ${b} < ${c} adalah...`, q, [q + 1, q - 1, q + 2], 'Selesaikan seperti persamaan, lalu tentukan bilangan bulat', [`${a}x < ${c - b}`, `x < ${nf(+((c - b) / a).toFixed(2))}`, `Bilangan bulat terbesar = ${q}`]); } },
+    { t: 'Aljabar', l: 'Sedang', f: () => { const a = R(1, 6), b = R(1, 6);
+      return Q('Aljabar', 'Sedang', 'Perkalian Bentuk Aljabar', `Hasil dari (x + ${a})(x + ${b}) adalah...`, `x² + ${a + b}x + ${a * b}`, [`x² + ${a * b}x + ${a + b}`, `x² + ${a + b}x + ${a + b}`, `x² + ${a * b}x + ${a * b}`], '(x + a)(x + b) = x² + (a + b)x + ab', [`x · x = x²`, `${a}x + ${b}x = ${a + b}x`, `${a} × ${b} = ${a * b}`]); } },
+    { t: 'Aljabar', l: 'Sedang', f: () => { let x1, dx, m, y1, y2; do { x1 = R(-4, 0); dx = R(1, 3); m = pick([-2, -1, 1, 2, 3]); y1 = R(-3, 3); y2 = y1 + m * dx; } while (Math.abs(y2) > 4 || x1 + dx > 3);
+      const x2 = x1 + dx;
+      return Q('Aljabar', 'Sedang', 'Gradien Garis', 'Perhatikan gambar. Berapa gradien garis yang melalui titik A dan B?', m, [-m, m + 1, m - 1], 'm = (y₂ − y₁) / (x₂ − x₁)', [`A${pt(x1, y1)}, B${pt(x2, y2)}`, `m = (${y2} − ${y1}) / (${x2} − ${x1}) = ${m}`], coord([[x1, y1, 'A' + pt(x1, y1)], [x2, y2, 'B' + pt(x2, y2)]], [x1, y1, x2, y2])); } },
+    { t: 'Bilangan', l: 'Rendah', f: () => { const a = R(1, 4), b = a + R(1, 4), k = R(2, 10) * 5000, T = (a + b) * k;
+      return Q('Bilangan', 'Rendah', 'Perbandingan', `Uang Ani dan Beni berbanding ${a} : ${b}. Jika jumlah uang mereka ${rp(T)}, berapa uang Beni?`, rp(b * k), [rp(a * k), rp(T / 2), rp(b * k + k)], 'Bagian = (rasio / jumlah rasio) × total', [`Jumlah rasio = ${a + b}`, `Beni = ${b}/${a + b} × ${nf(T)} = ${rp(b * k)}`]); } },
+    { t: 'Bilangan', l: 'Sedang', f: () => { const h = R(2, 15) * 10000, d = pick([10, 20, 25, 30, 40, 50]), pot = h * d / 100;
+      return Q('Bilangan', 'Sedang', 'Diskon', `Sebuah sepatu berharga ${rp(h)} mendapat diskon ${d}%. Berapa harga yang harus dibayar?`, rp(h - pot), [rp(pot), rp(h + pot), rp(h - d * 100)], 'Harga bayar = harga − (diskon% × harga)', [`Diskon = ${d}% × ${nf(h)} = ${nf(pot)}`, `Bayar = ${nf(h)} − ${nf(pot)} = ${rp(h - pot)}`]); } },
+    { t: 'Bilangan', l: 'HOTS', f: () => { const h = R(1, 6) * 50000, [d1, d2] = pick([[20, 10], [30, 10], [25, 20], [10, 20]]), A = h * (100 - d1) * (100 - d2) / 10000;
+      return Q('Bilangan', 'HOTS', 'Diskon Bertingkat', `Harga tas ${rp(h)}. Toko memberi diskon ${d1}%, lalu diskon tambahan ${d2}% dari harga setelah diskon pertama. Berapa harga akhir?`, rp(A), [rp(h * (100 - d1 - d2) / 100), rp(h * (100 - d1) / 100), rp(h * (100 - d2) / 100)], 'Diskon bertingkat dihitung berurutan', [`Setelah diskon ${d1}%: ${nf(h * (100 - d1) / 100)}`, `Setelah diskon ${d2}%: ${nf(A)}`]); } },
+    { t: 'Bilangan', l: 'Sedang', f: () => { const M = R(1, 5) * 1000000, p = pick([6, 9, 12]), t = pick([6, 9, 12]), B = Math.round(M * p * t / 1200);
+      return Q('Bilangan', 'Sedang', 'Bunga Tunggal', `Rina menabung ${rp(M)} dengan bunga tunggal ${p}% per tahun. Berapa total tabungannya setelah ${t} bulan?`, rp(M + B), [rp(B), rp(M + B * 12 / t), rp(M + M * p / 100)], 'Bunga = M × p% × (t/12)', [`Bunga = ${nf(M)} × ${p}% × ${t}/12 = ${nf(B)}`, `Total = ${rp(M + B)}`]); } },
+    { t: 'Bilangan', l: 'Sedang', f: () => { const a = R(2, 9), b = R(2, 7), n = R(12, 30), U = a + (n - 1) * b;
+      return Q('Bilangan', 'Sedang', 'Barisan Aritmetika', `Suku ke-${n} dari barisan ${a}, ${a + b}, ${a + 2 * b}, ${a + 3 * b}, ... adalah...`, U, [a + n * b, U + b, a * n + b], 'Uₙ = a + (n − 1)b', [`a = ${a}, b = ${b}`, `U${n} = ${a} + ${n - 1} × ${b} = ${U}`]); } },
+    { t: 'Bilangan', l: 'Sedang', f: () => { const a = R(1, 4), r = R(2, 3), n = R(5, 6), U = a * Math.pow(r, n - 1);
+      return Q('Bilangan', 'Sedang', 'Barisan Geometri', `Suku ke-${n} dari barisan ${a}, ${a * r}, ${a * r * r}, ${a * r ** 3}, ... adalah...`, U, [U * r, a * r * n, U + a], 'Uₙ = a × rⁿ⁻¹', [`a = ${a}, r = ${r}`, `U${n} = ${a} × ${r}^${n - 1} = ${U}`]); } },
+    { t: 'Bilangan', l: 'HOTS', f: () => { const a = R(2, 6), b = R(2, 5), n = 2 * R(5, 10), Sn = n * (2 * a + (n - 1) * b) / 2;
+      return Q('Bilangan', 'HOTS', 'Deret Aritmetika - Soal Cerita', `Seorang pengrajin membuat ${a} kursi pada hari pertama, lalu menambah ${b} kursi setiap hari berikutnya. Berapa total kursi dalam ${n} hari?`, Sn, [n * (a + (n - 1) * b), a + (n - 1) * b, Sn + b * n], 'Sₙ = n/2 × (2a + (n − 1)b)', [`S${n} = ${n}/2 × (2×${a} + ${n - 1}×${b})`, `S${n} = ${Sn} kursi`]); } },
+    { t: 'Bilangan', l: 'Rendah', f: () => { const n = pick([100000, 200000, 500000, 1000000]), c = R(2, 12), k = c * n / 100000;
+      return Q('Bilangan', 'Rendah', 'Skala Peta', `Pada peta berskala 1 : ${nf(n)}, jarak dua kota adalah ${c} cm. Berapa jarak sebenarnya?`, nf(k) + ' km', [nf(k * 10) + ' km', nf(k / 10) + ' km', nf(k * 2) + ' km'], 'Jarak sebenarnya = jarak peta × skala', [`${c} × ${nf(n)} = ${nf(c * n)} cm`, `${nf(c * n)} cm = ${nf(k)} km`]); } },
+    { t: 'Bilangan', l: 'HOTS', f: () => { const v1 = R(4, 6) * 10, v2 = R(3, 6) * 10, h = R(1, 4), d = (v1 + v2) * h;
+      return Q('Bilangan', 'HOTS', 'Kecepatan - Berpapasan', `Dua kota berjarak ${d} km. Motor A (${v1} km/jam) dan motor B (${v2} km/jam) berangkat bersamaan dari kedua kota dan saling berhadapan. Berapa jam sampai mereka berpapasan?`, h + ' jam', [(Math.round(d / v1 * 10) / 10) + ' jam', (Math.round(d / v2 * 10) / 10) + ' jam', (h + 1) + ' jam'], 't = jarak / (v₁ + v₂)', [`Kecepatan gabungan = ${v1} + ${v2} = ${v1 + v2} km/jam`, `t = ${d} / ${v1 + v2} = ${h} jam`]); } },
+    { t: 'Transformasi', l: 'Sedang', f: () => { let x, y; do { x = rnd(-4, 4); y = rnd(-3, 3); } while (x === y || x === -y);
+      const m = pick([['sumbu X', x, -y], ['sumbu Y', -x, y], ['garis y = x', y, x], ['titik asal O(0, 0)', -x, -y]]);
+      return Q('Transformasi', 'Sedang', 'Refleksi', `Titik P${pt(x, y)} pada gambar dicerminkan terhadap ${m[0]}. Koordinat bayangannya adalah...`, pt(m[1], m[2]), [pt(x, -y), pt(-x, y), pt(-x, -y), pt(y, x)], 'Gunakan aturan pencerminan', [`P${pt(x, y)} dicerminkan terhadap ${m[0]}`, `Bayangan P' = ${pt(m[1], m[2])}`], coord([[x, y, 'P']])); } },
+    { t: 'Transformasi', l: 'Sedang', f: () => { const x = R(-3, 3), y = R(-3, 3), a = rnd(-3, 3), b = rnd(-3, 3);
+      return Q('Transformasi', 'Sedang', 'Translasi', `Titik P${pt(x, y)} pada gambar ditranslasikan oleh T(${a}, ${b}). Koordinat bayangannya adalah...`, pt(x + a, y + b), [pt(x - a, y - b), pt(x + b, y + a), pt(x + a, y - b)], "P'(x + a, y + b)", [`x' = ${x} + ${a} = ${x + a}`, `y' = ${y} + ${b} = ${y + b}`], coord([[x, y, 'P']])); } },
+    { t: 'Transformasi', l: 'HOTS', f: () => { const x = rnd(-2, 2), y = rnd(-2, 2), k = pick([2, 3, -1, -2]);
+      return Q('Transformasi', 'HOTS', 'Dilatasi', `Titik P${pt(x, y)} pada gambar didilatasi dengan pusat O(0, 0) dan faktor skala ${k}. Koordinat bayangannya adalah...`, pt(k * x, k * y), [pt(x + k, y + k), pt(k * x, y), pt(x, k * y)], "P'(kx, ky)", [`x' = ${k} × ${x} = ${k * x}`, `y' = ${k} × ${y} = ${k * y}`], coord([[x, y, 'P']])); } }
+  ];
+
+
+  // ---------- SOAL CERITA PANJANG ----------
+  const NM=['Andi','Budi','Citra','Dewi','Eko','Fitri','Gilang','Hana','Indra','Joko','Kiki','Lina','Maya','Rudi','Sari','Tono'];
+  const nm2=()=>{const a=pick(NM);let b;do b=pick(NM);while(b===a);return[a,b]};
+  const lab=x=>x>0?`Untung ${x}%`:x<0?`Rugi ${-x}%`:'Impas (tidak untung dan tidak rugi)';
+  const spl=()=>{let a1,b1,a2,b2;do{a1=R(1,4);b1=R(1,4);a2=R(1,4);b2=R(1,4)}while(a1*b2===a2*b1);return[a1,b1,a2,b2]};
+
+  const SF=[
+  {t:'Bilangan',l:'Sedang',f:()=>{const[a,b]=nm2(),x=R(1,4),y=x+R(1,3),k=R(2,8)*10,T=(x+y)*k,g=R(3,9);
+    return Q('Bilangan','Sedang','Cerita: Perbandingan',`${a} dan ${b} adalah kakak beradik. Ibu membeli ${T} butir permen untuk dibagikan kepada mereka. Karena kebutuhan keduanya berbeda, ibu membagi permen itu dengan perbandingan ${x} : ${y} untuk ${a} dan ${b}. Setelah menerima bagiannya, ${b} memberikan ${g} butir permen kepada temannya. Berapa butir permen ${b} sekarang?`,y*k-g,[y*k,x*k-g,y*k+g],'Bagian = rasio / jumlah rasio × total',[`Jumlah rasio = ${x} + ${y} = ${x+y}`,`Bagian ${b} = ${y}/${x+y} × ${T} = ${y*k}`,`Sisa = ${y*k} − ${g} = ${y*k-g}`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const[a]=nm2(),m=R(3,8),h=R(2,6)*1000,p=R(2,5)*1000,d=pick([10,20,25,50]),bk=m*h*(100-d)/100;
+    return Q('Bilangan','Sedang','Cerita: Diskon',`${a} pergi ke toko buku untuk membeli perlengkapan sekolah. Ia membeli ${m} buku tulis seharga ${rp(h)} per buah dan sebuah pulpen seharga ${rp(p)}. Toko memberi diskon ${d}% khusus untuk buku tulis, sedangkan pulpen tidak mendapat diskon. Berapa total uang yang harus dibayar ${a}?`,rp(bk+p),[rp(m*h+p),rp(bk),rp(m*h*d/100+p)],'Total = harga buku setelah diskon + harga pulpen',[`Harga buku = ${m} × ${nf(h)} = ${nf(m*h)}`,`Setelah diskon ${d}% = ${nf(bk)}`,`Total = ${nf(bk)} + ${nf(p)} = ${rp(bk+p)}`])}},
+  {t:'Geometri',l:'Sedang',f:()=>{const[a]=nm2(),p=R(10,25),l=R(6,p-1),g=R(1,3),c=R(2,6)*10000,K=2*(p+l);
+    return Q('Geometri','Sedang','Cerita: Keliling Kebun',`Pak ${a} memiliki kebun berbentuk persegi panjang dengan panjang ${p} m dan lebar ${l} m. Ia ingin memagari seluruh sisi kebunnya dengan kawat berduri. Satu pintu masuk selebar ${g} m tidak perlu dipagar. Jika harga pagar ${rp(c)} per meter, berapa biaya yang diperlukan?`,rp((K-g)*c),[rp(K*c),rp(p*l*c),rp((p+l-g)*c)],'Biaya = (keliling − lebar pintu) × harga per meter',[`Keliling = 2 × (${p} + ${l}) = ${K} m`,`Panjang pagar = ${K} − ${g} = ${K-g} m`,`Biaya = ${K-g} × ${nf(c)} = ${rp((K-g)*c)}`])}},
+  {t:'Geometri',l:'Sedang',f:()=>{const p=R(3,8),l=R(3,8);
+    return Q('Geometri','Sedang','Cerita: Keramik Lantai',`Sebuah ruang kelas berbentuk persegi panjang berukuran ${p} m × ${l} m akan dipasangi keramik. Keramik yang dipakai berbentuk persegi dengan sisi 50 cm. Pemasangan dilakukan rapat tanpa sisa dan tanpa pemotongan. Berapa banyak keramik yang dibutuhkan?`,4*p*l,[p*l,2*p*l,4*(p+l)],'Banyak keramik = luas lantai / luas satu keramik',[`Luas lantai = ${p} × ${l} = ${p*l} m²`,'Luas 1 keramik = 0,5 × 0,5 = 0,25 m²',`Banyak keramik = ${p*l} / 0,25 = ${4*p*l}`])}},
+  {t:'Data',l:'Sedang',f:()=>{const[a]=nm2();let v,s,T,need;do{v=[R(60,90),R(60,90),R(60,90),R(60,90)];s=v.reduce((x,y)=>x+y,0);T=R(75,85);need=5*T-s}while(need<50||need>100);
+    return Q('Data','Sedang','Cerita: Rata-rata Ulangan',`${a} sedang mengikuti lima kali ulangan harian matematika. Nilai empat ulangan pertamanya adalah ${v.join(', ')}. Agar mendapat nilai rapor yang baik, ${a} menargetkan rata-rata kelima ulangan minimal ${T}. Berapa nilai minimal yang harus diperoleh ${a} pada ulangan kelima?`,need,[need+5,need-5,T],'Nilai dibutuhkan = target × 5 − jumlah nilai sebelumnya',[`Jumlah 4 nilai = ${s}`,`Total yang dibutuhkan = ${T} × 5 = ${5*T}`,`Nilai ke-5 = ${5*T} − ${s} = ${need}`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const[a]=nm2(),v=R(8,16),H=R(2,4);
+    return Q('Bilangan','Sedang','Cerita: Kecepatan Sepeda',`${a} bersepeda dari rumah menuju rumah neneknya dengan kecepatan tetap ${v} km/jam. Seluruh perjalanan memakan waktu ${H} jam 30 menit, termasuk istirahat selama 30 menit di tengah jalan. Selama istirahat, ${a} tidak bergerak. Berapa km jarak rumah ${a} ke rumah neneknya?`,nf(v*H)+' km',[nf(v*(H+.5))+' km',nf(v*(H-.5))+' km',nf(v*H/2)+' km'],'Jarak = kecepatan × waktu bersepeda',[`Waktu bersepeda = ${H} jam 30 menit − 30 menit = ${H} jam`,`Jarak = ${v} × ${H} = ${v*H} km`])}},
+  {t:'Aljabar',l:'Sedang',f:()=>{const[a,b]=nm2(),d=R(8,16),k=R(2,4),c=R(3,9),A=k*d+c;
+    return Q('Aljabar','Sedang','Cerita: Umur',`Umur ayah ${a} saat ini ${A} tahun. Menurut cerita ${a}, umur ayahnya ${c} tahun lebih tua dari ${k} kali umur ${a} sendiri. ${b}, sahabat ${a}, ingin mengetahui umur ${a} lima tahun lagi. Berapa umur ${a} lima tahun lagi?`,d+5,[d,A+5,d-5],'Misal umur anak = x, maka kx + c = umur ayah',[`${k}x + ${c} = ${A}`,`${k}x = ${A-c}, x = ${d}`,`Lima tahun lagi: ${d} + 5 = ${d+5}`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const N=R(1,5)*100,p=pick([60,80,40]),q=pick([50,25,20,10]),f1=N*p/100,f2=f1*q/100;
+    return Q('Bilangan','Sedang','Cerita: Persentase Seleksi',`Sebuah sekolah mengadakan seleksi olimpiade matematika yang diikuti ${N} siswa. Pada tahap pertama, ${p}% peserta dinyatakan lulus. Dari peserta yang lulus tahap pertama, hanya ${q}% yang lulus tahap kedua. Berapa siswa yang lulus kedua tahap?`,f2,[f1,N*q/100,f1-f2],'Hitung persentase secara bertahap',[`Lulus tahap 1 = ${p}% × ${N} = ${f1}`,`Lulus tahap 2 = ${q}% × ${f1} = ${f2}`])}},
+  {t:'Geometri',l:'Sedang',f:()=>{const[n]=nm2();let[a,b,c]=pick(T3);const k=R(1,3);a*=k;b*=k;c*=k;
+    return Q('Geometri','Sedang','Cerita: Jarak Terpendek',`${n} berjalan dari rumahnya ke arah timur sejauh ${a} m menuju warung, kemudian berbelok ke arah utara sejauh ${b} m menuju sekolah (lihat gambar). Jika ${n} ingin pulang dari sekolah lewat jalan pintas lurus ke rumah, berapa meter jarak yang ditempuh?`,c+' m',[(a+b)+' m',(c+1)+' m',(b-a>0?b-a:a-b)+' m'],'c² = a² + b²',[`c² = ${a}² + ${b}² = ${a*a+b*b}`,`c = √${a*a+b*b} = ${c} m`],svg(tri(a+' m',b+' m','?')))}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const[a]=nm2(),n=R(3,10),s=R(2,5)*50000,M=R(1,3)*100000,T=M+n*s;
+    return Q('Bilangan','Sedang','Cerita: Menabung',`${a} ingin membeli sepeda seharga ${rp(T)}. Saat ini tabungannya ${rp(M)}. Setiap bulan ia menyisihkan ${rp(s)} dari uang saku untuk ditabung, tanpa pernah mengambilnya. Berapa bulan lagi ${a} harus menabung agar uangnya cukup membeli sepeda?`,n+' bulan',[(n+1)+' bulan',(n-1)+' bulan',(n+2)+' bulan'],'Banyak bulan = kekurangan uang / tabungan per bulan',[`Kekurangan = ${nf(T)} − ${nf(M)} = ${nf(T-M)}`,`Bulan = ${nf(T-M)} / ${nf(s)} = ${n}`])}}
+  ];
+
+  const SP=[
+  {t:'Aljabar',l:'Sedang',f:()=>{const x=R(10,30),y=R(5,20),T=x+y,W=2*x+4*y;
+    return Q('Aljabar','Sedang','Cerita: Parkir (SPLDV)',`Seorang petugas parkir di sekolah menghitung kendaraan yang parkir pagi ini. Jumlah seluruh kendaraan, yaitu motor dan mobil, ada ${T} buah. Ketika ia menghitung semua rodanya, ia mendapatkan ${W} roda (motor beroda 2 dan mobil beroda 4). Berapa banyak mobil yang parkir?`,y,[x,y+2,T-y-2],'x + y = jumlah kendaraan ; 2x + 4y = jumlah roda',[`Misal motor = x, mobil = y: x + y = ${T}; 2x + 4y = ${W}`,`Kalikan persamaan pertama dengan 2: 2x + 2y = ${2*T}`,`Kurangkan: 2y = ${W-2*T}, jadi y = ${y}`])}},
+  {t:'Aljabar',l:'Sedang',f:()=>{const[a]=nm2(),[a1,b1,a2,b2]=spl(),x=R(10,30),y=R(8,25),p=R(2,5),q=R(2,5);
+    return Q('Aljabar','Sedang','Cerita: Belanja Buah (SPLDV)',`Ibu ${a} berbelanja di pasar buah. Pada kunjungan pertama ia membeli ${a1} kg apel dan ${b1} kg jeruk dengan total ${rp((a1*x+b1*y)*1000)}. Pada kunjungan kedua ia membeli ${a2} kg apel dan ${b2} kg jeruk dengan total ${rp((a2*x+b2*y)*1000)}. Harga per kg tidak berubah. Minggu depan ia ingin membeli ${p} kg apel dan ${q} kg jeruk. Berapa uang yang harus ia siapkan?`,rp((p*x+q*y)*1000),[rp(p*x*1000),rp((x+y)*1000),rp((p*x+q*y+x)*1000)],'Cari harga apel (x) dan jeruk (y) dahulu',[`Model: ${a1}x + ${b1}y = ${a1*x+b1*y}.000 ; ${a2}x + ${b2}y = ${a2*x+b2*y}.000`,`Hasil eliminasi: x = ${x}.000 dan y = ${y}.000`,`Total = ${p}(${x}.000) + ${q}(${y}.000) = ${rp((p*x+q*y)*1000)}`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const[a]=nm2(),k=R(1,4),M=1200000*k,pr=pick([6,12,18]),t=pick([6,12]),B=1000*k*pr*t,A=(M+B)/t;
+    return Q('Bilangan','Sedang','Cerita: Angsuran Pinjaman',`${a} meminjam ${rp(M)} dari sebuah koperasi untuk modal usaha. Koperasi menetapkan bunga tunggal ${pr}% per tahun. Pinjaman beserta bunganya dilunasi dengan angsuran tetap setiap bulan selama ${t} bulan. Berapa besar angsuran yang harus dibayar ${a} setiap bulan?`,rp(A),[rp(M/t),rp(B/t),rp(A+B/t)],'Angsuran = (pinjaman + bunga) / banyak bulan',[`Bunga = ${nf(M)} × ${pr}% × ${t}/12 = ${nf(B)}`,`Total = ${nf(M+B)}`,`Angsuran = ${nf(M+B)} / ${t} = ${rp(A)}`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const a=R(10,20),b=R(2,4),n=2*R(5,8),Sn=n*(2*a+(n-1)*b)/2,U=a+(n-1)*b;
+    return Q('Bilangan','Sedang','Cerita: Kursi Teater',`Sebuah gedung teater memiliki ${n} baris kursi. Baris paling depan berisi ${a} kursi, dan setiap baris di belakangnya berisi ${b} kursi lebih banyak daripada baris di depannya. Pihak teater ingin menghitung kapasitas seluruh penonton. Berapa jumlah kursi di seluruh gedung teater?`,Sn,[U,n*U,Sn-n],'Sₙ = n/2 × (2a + (n − 1)b)',[`a = ${a}, b = ${b}, n = ${n}`,`Sₙ = ${n}/2 × (2×${a} + ${n-1}×${b})`,`Sₙ = ${Sn} kursi`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const a=R(2,6)*100,h=R(3,6),A=a*Math.pow(2,h);
+    return Q('Bilangan','Sedang','Cerita: Bakteri',`Dalam sebuah percobaan di laboratorium sekolah, seorang siswa mengamati bakteri dalam cawan petri. Pada awal pengamatan terdapat ${a} bakteri. Bakteri tersebut membelah diri menjadi dua kali lipat setiap 1 jam. Berapa banyak bakteri setelah ${h} jam?`,nf(A),[nf(a*2*h),nf(A/2),nf(A*2)],'Uₙ = a × 2ⁿ',[`Setiap jam jumlahnya dikali 2`,`Setelah ${h} jam: ${a} × 2^${h} = ${a} × ${Math.pow(2,h)}`,`= ${nf(A)}`])}},
+  {t:'Geometri',l:'Sedang',f:()=>{const n=R(1,3),t=20*n;
+    return Q('Geometri','Sedang','Cerita: Tangki Air',`Sebuah sekolah memiliki tangki air berbentuk tabung dengan diameter alas 70 cm dan tinggi ${t} cm. Petugas kebersihan mengisi tangki itu sampai penuh untuk menyiram tanaman. Berapa liter air yang dapat ditampung tangki tersebut? (π = 22/7; 1 liter = 1.000 cm³)`,nf(77*n)+' liter',[nf(77000*n)+' liter',nf(154*n)+' liter',nf(77*n+10)+' liter'],'V = π × r² × t',[`r = 35 cm, V = 22/7 × 35 × 35 × ${t} = ${nf(77000*n)} cm³`,`${nf(77000*n)} cm³ = ${nf(77*n)} liter`])}},
+  {t:'Bilangan',l:'Sedang',f:()=>{const v=pick([40,50,80]),h=R(1,4),c=v*h/2;
+    return Q('Bilangan','Sedang','Cerita: Skala dan Waktu',`Pada peta berskala 1 : 200.000, jarak kota Alfa ke kota Beta adalah ${c} cm. Sebuah bus berangkat dari kota Alfa menuju kota Beta dengan kecepatan rata-rata ${v} km/jam tanpa berhenti. Berapa jam waktu yang dibutuhkan bus untuk sampai di kota Beta?`,h+' jam',[(h+1)+' jam',(h*2)+' jam',nf(h/2)+' jam'],'Jarak sebenarnya = jarak peta × skala ; waktu = jarak / kecepatan',[`Jarak = ${c} × 200.000 = ${nf(c*200000)} cm = ${v*h} km`,`Waktu = ${v*h} / ${v} = ${h} jam`])}},
+  {t:'Data',l:'HOTS',f:()=>{const v=[R(10,40),R(10,40),R(10,40),R(10,40),R(10,40)],S=v.reduce((x,y)=>x+y,0),m=Math.ceil(S/5)+R(1,3),need=6*m-S;
+    return Q('Data','HOTS','Cerita: Target Penjualan',`Diagram menunjukkan jumlah roti yang terjual di kantin sekolah dari hari Senin sampai Jumat. Pengelola kantin menargetkan rata-rata penjualan selama enam hari (Senin sampai Sabtu) sebesar ${m} roti per hari. Berapa roti yang harus terjual pada hari Sabtu agar target tercapai?`,need,[m,need+6,need-3],'Mean = jumlah data / banyak data',[`Jumlah Senin–Jumat = ${v.join(' + ')} = ${S}`,`Total yang dibutuhkan = ${m} × 6 = ${6*m}`,`Sabtu = ${6*m} − ${S} = ${need}`],bars(v,['Sen','Sel','Rab','Kam','Jum']))}},
+  {t:'Geometri',l:'HOTS',f:()=>{const p=R(20,30),l=R(15,25),A=p*l-154;
+    return Q('Geometri','HOTS','Cerita: Kebun dan Kolam',`Sebuah kebun sekolah berbentuk persegi panjang dengan panjang ${p} m dan lebar ${l} m. Di tengah kebun dibangun kolam ikan berbentuk lingkaran dengan jari-jari 7 m. Sisa lahan di luar kolam akan ditanami sayur. Berapa luas lahan yang ditanami sayur? (π = 22/7)`,A+' m²',[p*l+' m²',(p*l-44)+' m²',(p*l-77)+' m²'],'Luas sayur = luas kebun − luas kolam',[`Luas kebun = ${p} × ${l} = ${p*l} m²`,'Luas kolam = 22/7 × 7 × 7 = 154 m²',`Luas sayur = ${p*l} − 154 = ${A} m²`])}},
+  {t:'Transformasi',l:'Sedang',f:()=>{const a=R(-3,3),b=R(-3,3),m=R(-2,2),n=rnd(-2,2),X=a+m,Y=b+n;
+    return Q('Transformasi','Sedang','Cerita: Gerak Drone',`Sebuah drone mainan terbang di atas lapangan yang digambarkan sebagai bidang koordinat. Posisi awal drone ada di titik yang ditandai pada gambar, yaitu (${a}, ${b}). Drone lalu bergeser sesuai vektor translasi (${m}, ${n}). Setelah itu, drone dipantulkan (dicerminkan) terhadap sumbu Y oleh pengendalinya. Di mana posisi akhir drone?`,pt(-X,Y),[pt(X,-Y),pt(-a+m,b+n),pt(X,Y)],'Translasi: (x + m, y + n) ; refleksi sumbu Y: (x, y) → (−x, y)',[`Setelah translasi: (${a} + ${m}, ${b} + ${n}) = ${pt(X,Y)}`,`Dicerminkan terhadap sumbu Y: ${pt(-X,Y)}`],coord([[a,b,'Awal']]))}}
+  ];
+
+  const SR=[
+  {t:'Aljabar',l:'HOTS',f:()=>{const[a]=nm2(),[a1,b1,a2,b2]=spl(),x=R(2,6),y=R(5,15),p=R(2,5),q=R(2,4),cost=(p*x+q*y)*1000;let U=Math.ceil(cost/50000)*50000;if(U===cost)U+=50000;
+    return Q('Aljabar','HOTS','Cerita: Alat Tulis (SPLDV)',`Toko alat tulis menjual pena dan buku dengan harga satuan tetap. ${a} pernah membeli ${a1} pena dan ${b1} buku dengan total ${rp((a1*x+b1*y)*1000)}, lalu sahabatnya membeli ${a2} pena dan ${b2} buku dengan total ${rp((a2*x+b2*y)*1000)}. Hari ini ${a} ingin membeli ${p} pena dan ${q} buku dan membayar dengan uang ${rp(U)}. Berapa uang kembalian yang ia terima?`,rp(U-cost),[rp(cost),rp(U-cost+x*1000),rp(U-cost-y*1000)],'Cari harga pena (x) dan buku (y) lebih dahulu',[`${a1}x + ${b1}y = ${a1*x+b1*y}.000 ; ${a2}x + ${b2}y = ${a2*x+b2*y}.000`,`Hasil: x = ${x}.000 dan y = ${y}.000`,`Belanja = ${nf(cost)}, kembalian = ${nf(U)} − ${nf(cost)} = ${rp(U-cost)}`])}},
+  {t:'Bilangan',l:'HOTS',f:()=>{const[u,d]=pick([[50,20],[20,25],[40,30],[25,20],[40,25]]),H=R(2,8)*100000,J=H*(100+u)/100,B=J*(100-d)/100,pc=Math.round((B-H)/H*100);
+    return Q('Bilangan','HOTS','Cerita: Untung atau Rugi',`Seorang pedagang membeli sepasang sepatu seharga ${rp(H)}. Ia menetapkan harga jual dengan menaikkan ${u}% dari harga beli, yaitu ${rp(J)}. Karena sepi pembeli, ia memberi diskon ${d}% dari harga jual tersebut. Bagaimana hasil penjualan pedagang itu dibandingkan harga beli?`,lab(pc),[lab(u-d),lab(-pc),lab(pc+5)],'Persentase untung/rugi = (harga jual − harga beli) / harga beli × 100%',[`Harga jual awal = ${nf(J)}`,`Setelah diskon ${d}% = ${nf(B)}`,`Selisih = ${nf(B)} − ${nf(H)} = ${nf(B-H)} → ${lab(pc)}`])}},
+  {t:'Bilangan',l:'HOTS',f:()=>{const a=R(1,5)*50000,b=R(1,3)*10000,Sn=6*(2*a+11*b);
+    return Q('Bilangan','HOTS','Cerita: Tabungan Naik',`Seorang siswa berkomitmen menabung selama satu tahun. Pada bulan pertama ia menabung ${rp(a)}. Setiap bulan berikutnya, jumlah tabungannya naik ${rp(b)} dari bulan sebelumnya. Berapa total tabungannya setelah 12 bulan?`,rp(Sn),[rp(12*(a+11*b)),rp(a+11*b),rp(Sn-b)],'Sₙ = n/2 × (2a + (n − 1)b)',[`a = ${nf(a)}, b = ${nf(b)}, n = 12`,`S₁₂ = 6 × (2×${nf(a)} + 11×${nf(b)})`,`S₁₂ = ${rp(Sn)}`])}},
+  {t:'Bilangan',l:'HOTS',f:()=>{const a=R(2,5)*10,T=a*R(20,100);let n=0;while(a*Math.pow(2,n)<=T)n++;
+    return Q('Bilangan','HOTS','Cerita: Populasi Ikan',`Seorang peternak memelihara ${a} ekor ikan lele di sebuah kolam. Karena pembibitan berjalan baik, jumlah ikan berlipat dua setiap bulan. Kolam hanya aman jika jumlah ikan tidak lebih dari ${T} ekor. Setelah berapa bulan jumlah ikan pertama kali melebihi batas aman?`,n+' bulan',[(n-1)+' bulan',(n+1)+' bulan',(n+2)+' bulan'],'Jumlah ikan = a × 2ⁿ; cari n terkecil dengan a × 2ⁿ > batas',[`Setelah ${n-1} bulan: ${nf(a*Math.pow(2,n-1))} ekor (belum melebihi ${T})`,`Setelah ${n} bulan: ${nf(a*Math.pow(2,n))} ekor (melebihi ${T})`])}},
+  {t:'Geometri',l:'HOTS',f:()=>{let[a,b,c]=pick(T3);const k=R(1,2);a*=k;b*=k;c*=k;
+    return Q('Geometri','HOTS','Cerita: Kawat Tiang Bendera',`Sebuah tiang bendera setinggi ${b} m berdiri tegak di lapangan upacara. Agar tidak roboh, dipasang dua kawat penyangga yang sama panjang dari puncak tiang ke tanah, masing-masing berjarak ${a} m dari kaki tiang (lihat gambar untuk satu kawat). Untuk simpul pengikat, tiap kawat perlu ditambah 1 m. Berapa panjang seluruh kawat yang dibutuhkan?`,(2*(c+1))+' m',[(2*c)+' m',(c+1)+' m',(2*(a+b+1))+' m'],'c² = a² + b² untuk tiap kawat',[`c² = ${a}² + ${b}² = ${a*a+b*b}, c = ${c} m`,`Satu kawat + simpul = ${c} + 1 = ${c+1} m`,`Dua kawat = 2 × ${c+1} = ${2*(c+1)} m`],svg(tri(a+' m',b+' m','?')))}},
+  {t:'Geometri',l:'HOTS',f:()=>{const t=R(10,20),V=1386*t+19404;
+    return Q('Geometri','HOTS','Cerita: Tangki Setengah Bola',`Sebuah pabrik membuat tangki penyimpanan berbentuk tabung dengan tutup berbentuk setengah bola. Jari-jari tabung dan setengah bola sama, yaitu 21 dm, dan tinggi bagian tabung ${t} dm. Berapa liter volume seluruh tangki? (π = 22/7; 1 dm³ = 1 liter)`,nf(V)+' liter',[nf(1386*t)+' liter',nf(1386*t+38808)+' liter',nf(1386*t+9702)+' liter'],'V = π r² t + ⅔ π r³',[`V tabung = 22/7 × 21 × 21 × ${t} = ${nf(1386*t)}`,'V setengah bola = ⅔ × 22/7 × 21³ = 19.404',`V total = ${nf(1386*t)} + 19.404 = ${nf(V)} liter`])}},
+  {t:'Data',l:'HOTS',f:()=>{const c=R(3,8),a=c+R(8,15),b=c+R(5,12),N=R(45,60),k=a+b-2*c;
+    return Q('Data','HOTS','Cerita: Peluang Ekskul',`Dalam sebuah angkatan terdapat ${N} siswa. Sebanyak ${a} siswa mengikuti ekskul robotik, ${b} siswa mengikuti ekskul fotografi, dan ${c} siswa mengikuti keduanya. Satu siswa dipilih secara acak untuk mewakili angkatan. Berapa peluang siswa terpilih mengikuti tepat salah satu ekskul (hanya robotik atau hanya fotografi)?`,fr(k,N),[fr(a+b-c,N),fr(a+b,N),fr(k+c,N)],'P = banyak kejadian / banyak seluruh siswa',[`Hanya robotik = ${a} − ${c} = ${a-c}; hanya fotografi = ${b} − ${c} = ${b-c}`,`Tepat satu ekskul = ${a-c} + ${b-c} = ${k}`,`P = ${k}/${N} = ${fr(k,N)}`])}},
+  {t:'Data',l:'HOTS',f:()=>{let m1,m2;do{m1=R(65,85);m2=R(60,90)}while((2*m1+3*m2)%5);const A=(2*m1+3*m2)/5;
+    return Q('Data','HOTS','Cerita: Rata-rata Gabungan',`Kelas IX-A terdiri dari 20 siswa dengan rata-rata nilai ujian matematika ${m1}. Kelas IX-B terdiri dari 30 siswa dengan rata-rata nilai ${m2}. Guru ingin mengetahui rata-rata nilai gabungan seluruh siswa dari kedua kelas tersebut. Berapa rata-rata nilai gabungannya?`,A,[nf((m1+m2)/2),A+2,A-2],'Rata-rata gabungan = jumlah seluruh nilai / jumlah seluruh siswa',[`Jumlah nilai IX-A = 20 × ${m1} = ${20*m1}`,`Jumlah nilai IX-B = 30 × ${m2} = ${30*m2}`,`Rata-rata = ${20*m1+30*m2} / 50 = ${A}`])}},
+  {t:'Transformasi',l:'HOTS',f:()=>{const p=R(10,20),l=R(12,25),k=R(2,4),d=p*l*(k*k-1);
+    return Q('Transformasi','HOTS','Cerita: Dilatasi Foto',`Sebuah foto berukuran ${p} cm × ${l} cm akan dicetak ulang menjadi poster untuk mading sekolah. Pencetak memperbesar foto dengan dilatasi berfaktor skala ${k}, sehingga panjang dan lebarnya sama-sama menjadi ${k} kali semula. Berapa cm² pertambahan luas poster dibandingkan foto aslinya?`,nf(d)+' cm²',[nf(p*l*(k-1))+' cm²',nf(p*l*k*k)+' cm²',nf(p*l*k)+' cm²'],'Luas bayangan = k² × luas semula',[`Luas foto = ${p} × ${l} = ${p*l} cm²`,`Luas poster = ${k}² × ${p*l} = ${p*l*k*k} cm²`,`Pertambahan = ${p*l*k*k} − ${p*l} = ${nf(d)} cm²`])}},
+  {t:'Bilangan',l:'HOTS',f:()=>{const t=R(2,5),v1=10*t,v2=v1+10;
+    return Q('Bilangan','HOTS','Cerita: Menyusul',`Budi mengendarai motor dari kota P menuju kota Q dengan kecepatan ${v1} km/jam. Tepat 1 jam kemudian, Ani berangkat dari kota P menyusul Budi melalui jalur yang sama dengan kecepatan ${v2} km/jam. Berapa jam setelah Ani berangkat, ia berhasil menyusul Budi?`,t+' jam',[(t+1)+' jam',(t+2)+' jam',(t-1)+' jam'],'Waktu menyusul = jarak awal / selisih kecepatan',[`Saat Ani berangkat, Budi sudah menempuh ${v1} × 1 = ${v1} km`,`Selisih kecepatan = ${v2} − ${v1} = 10 km/jam`,`Waktu = ${v1} / 10 = ${t} jam`])}}
+  ];
+  const STORY={free:SF,plus:SP,pro:SR};
+
+  // ---------- BUILDER ----------
+  function build(n, mode, topic) {
+    const has = topic && topic !== 'ALL', ok = x => !has || x.t.toLowerCase() === String(topic).toLowerCase();
+    let gens = G.concat(has ? [...SF, ...SP, ...SR] : []).filter(ok);
+    if (!gens.length) gens = G;
+    if (mode === 'free') { const e = gens.filter(g => g.l !== 'HOTS'); if (e.length) gens = e; }
+    if (mode === 'pro') { const h = gens.filter(g => g.l === 'HOTS'); gens = gens.concat(h, h); }
+    let orig = MASTER_QUESTIONS.filter(q => !has || q.topic.toLowerCase() === String(topic).toLowerCase());
+    orig = shuf(orig).slice(0, Math.ceil(n * .3)).map(q => JSON.parse(JSON.stringify(q)));
+    const out = [...orig];
+    if (STORY[mode]) { let sb = [], c = 0; while (c++ < 20) { if (!sb.length) sb = shuf(STORY[mode]); out.push(sb.pop().f()); } }
+    let bag = [];
+    while (out.length < n) { if (!bag.length) bag = shuf(gens); out.push(bag.pop().f()); }
+    return shuf(out).map((q, i) => (q.id = i + 1, q));
+  }
+
+  const begin = (title, list) => {
+    activeQuizQuestions = list; activeQuizIndex = 0; activeQuizCorrectCount = 0; activeTopicScores = {};
+    document.getElementById('quizSessionTitle').innerText = title;
+    openQuizModal();
+  };
+  window.generateQuestionSet = (count, topic) => build(count, count >= 170 ? 'pro' : count >= 105 ? 'plus' : count >= 60 ? 'free' : 'all', topic);
+  window.startDiagnosticTest = () => begin('TES DIAGNOSTIK (60 SOAL)', build(60, 'free'));
+  window.startPaketPlusTest = () => begin('TES PAKET PLUS (105 SOAL)', build(105, 'plus'));
+  window.startPaketProTest = () => begin('TES PAKET PRO HOTS (170 SOAL)', build(170, 'pro'));
+
+  // ---------- GAMBAR DI SOAL ----------
+  const _render = window.renderCurrentQuizQuestion;
+  window.renderCurrentQuizQuestion = function () {
+    _render();
+    const q = activeQuizQuestions[activeQuizIndex];
+    let el = document.getElementById('quizImg');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'quizImg';
+      el.className = 'p-3 bg-slate-50 border border-slate-200 rounded-2xl';
+      document.getElementById('quizQuestionText').after(el);
+    }
+    el.innerHTML = q.svg || '';
+    el.classList.toggle('hidden', !q.svg);
+  };
+
+  // ---------- UPDATE LABEL JUMLAH SOAL ----------
+  function fixLabels() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+      const v = n.nodeValue.replace(/\b20 Soal/g, '60 Soal').replace(/\b35 Soal/g, '105 Soal').replace(/\b50 Soal/g, '170 Soal');
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  }
+  ['switchTab', 'updateUIFromState'].forEach(k => { const o = window[k]; window[k] = function () { const r = o.apply(this, arguments); fixLabels(); return r; }; });
+  window.addEventListener('load', fixLabels);
+  fixLabels();
+})();
+
+</script>
+<script>
+/* ===== KUNCI PAKET =====
+   Ubah nilai di bawah: 'free' = hanya Free terbuka, 'plus' = Free + Plus, 'pro' = semua terbuka */
+(function(){
+  const PAKET_AKTIF='free';
+  const RANK={free:0,plus:1,pro:2},NAME={plus:'Plus',pro:'Pro'};
+  const can=n=>RANK[PAKET_AKTIF]>=RANK[n];
+  window.showLock=function(n){
+    document.getElementById('lockMsg').innerText=`Fitur ini hanya tersedia di Paket ${NAME[n]}. Saat ini hanya Paket Free (Know Your Level) yang terbuka. Hubungi guru atau admin untuk membuka paket ini.`;
+    document.getElementById('lockModal').classList.remove('hidden');
+  };
+  const gate=(fn,n)=>{const o=window[fn];window[fn]=function(){if(!can(n)){showLock(n);return;}return o.apply(this,arguments);};};
+  gate('startPaketPlusTest','plus');gate('startPaketProTest','pro');gate('startSpecificQuiz','plus');gate('startQuizForWeakestTopic','plus');gate('startQuizForActiveLesson','pro');
+  const TAB={weakness:'plus',master:'pro'},sw=window.switchTab;
+  window.switchTab=function(t){if(TAB[t]&&!can(TAB[t])){showLock(TAB[t]);return;}return sw.apply(this,arguments);};
+  function mark(){
+    [['nav-weakness','plus'],['nav-master','pro']].forEach(([id,n])=>{const b=document.getElementById(id);if(b&&!can(n)&&!b.querySelector('.fa-lock')){b.insertAdjacentHTML('beforeend','<i class="fa-solid fa-lock ml-auto text-[10px] text-slate-500"></i>');b.classList.add('opacity-70');}});
+    [['startPaketPlusTest()','plus'],['startPaketProTest()','pro']].forEach(([f,n])=>{const b=document.querySelector(`#tab-paket button[onclick="${f}"]`);if(b&&!can(n))b.innerHTML=`<i class="fa-solid fa-lock"></i> Terkunci — Paket ${NAME[n]}`;});
+  }
+  mark();window.addEventListener('load',mark);
+})();
+</script>
+</body>
+</html>
